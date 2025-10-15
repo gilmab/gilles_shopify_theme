@@ -1,0 +1,104 @@
+{% comment %}
+  Meta tags for SEO and social sharing
+{% endcomment %}
+
+{%- if template contains 'product' -%}
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="{{ product.title | escape }}">
+  <meta property="og:description" content="{{ product.description | strip_html | truncate: 160 | escape }}">
+  <meta property="og:url" content="{{ shop.url }}{{ product.url }}">
+  <meta property="og:image" content="{{ product.featured_image | img_url: '1200x630' }}">
+  <meta property="og:site_name" content="{{ shop.name }}">
+  <meta property="product:price:amount" content="{{ product.price | money_without_currency | remove: ',' }}">
+  <meta property="product:price:currency" content="{{ shop.currency }}">
+  <meta property="product:availability" content="{% if product.available %}in stock{% else %}out of stock{% endif %}">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ product.title | escape }}">
+  <meta name="twitter:description" content="{{ product.description | strip_html | truncate: 160 | escape }}">
+  <meta name="twitter:image" content="{{ product.featured_image | img_url: '1200x630' }}">
+  
+{%- elsif template contains 'article' -%}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ article.title | escape }}">
+  <meta property="og:description" content="{{ article.excerpt | strip_html | truncate: 160 | escape }}">
+  <meta property="og:url" content="{{ shop.url }}{{ article.url }}">
+  {% if article.image %}
+    <meta property="og:image" content="{{ article.image | img_url: '1200x630' }}">
+  {% endif %}
+  <meta property="og:site_name" content="{{ shop.name }}">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ article.title | escape }}">
+  <meta name="twitter:description" content="{{ article.excerpt | strip_html | truncate: 160 | escape }}">
+  {% if article.image %}
+    <meta name="twitter:image" content="{{ article.image | img_url: '1200x630' }}">
+  {% endif %}
+  
+{%- elsif template == 'index' -%}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ shop.name }}">
+  <meta property="og:description" content="{{ shop.description | default: page_description | escape }}">
+  <meta property="og:url" content="{{ shop.url }}">
+  {% if settings.share_image %}
+    <meta property="og:image" content="{{ settings.share_image | img_url: '1200x630' }}">
+  {% endif %}
+  <meta property="og:site_name" content="{{ shop.name }}">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ shop.name }}">
+  <meta name="twitter:description" content="{{ shop.description | default: page_description | escape }}">
+  {% if settings.share_image %}
+    <meta name="twitter:image" content="{{ settings.share_image | img_url: '1200x630' }}">
+  {% endif %}
+  
+{%- else -%}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title | escape }}">
+  <meta property="og:description" content="{{ page_description | escape }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:site_name" content="{{ shop.name }}">
+  
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ page_title | escape }}">
+  <meta name="twitter:description" content="{{ page_description | escape }}">
+{%- endif -%}
+
+{%- if template contains 'product' and product.variants.size > 1 -%}
+  <script type="application/ld+json">
+  {
+    "@context": "http://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ shop.url | append: product.url | json }},
+    {% if product.featured_image -%}
+      "image": [
+        {{ product.featured_image | img_url: '600x600' | prepend: "https:" | json }}
+      ],
+    {%- endif %}
+    "description": {{ product.description | strip_html | json }},
+    {% if product.selected_or_first_available_variant.sku != blank -%}
+      "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    {%- endif %}
+    "brand": {
+      "@type": "Thing",
+      "name": {{ product.vendor | json }}
+    },
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type" : "Offer",
+          {%- if variant.sku != blank -%}
+            "sku": {{ variant.sku | json }},
+          {%- endif -%}
+          "availability" : "http://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price" : {{ variant.price | divided_by: 100.00 | json }},
+          "priceCurrency" : {{ cart.currency.iso_code | json }},
+          "url" : {{ shop.url | append: variant.url | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+  </script>
+{%- endif -%}
+

@@ -1,0 +1,155 @@
+{% comment %}
+  Banner Section
+  Identique à Male Fashion index.html
+{% endcomment %}
+
+<!-- Banner Section Begin -->
+<section class="banner spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-7 offset-lg-4">
+        <div class="banner__item">
+          <div class="banner__item__pic">
+            {% if section.settings.banner_image_1 %}
+              <img src="{{ section.settings.banner_image_1 | img_url: '600x400' }}" alt="{{ section.settings.banner_title_1 | escape }}">
+            {% else %}
+              <img src="{{ 'images/banner/banner-1.jpg' | asset_url }}" alt="">
+            {% endif %}
+          </div>
+          <div class="banner__item__text">
+            <h2>{{ section.settings.banner_title_1 | default: 'Clothing Collections 2030' }}</h2>
+            <a href="{{ section.settings.banner_url_1 | default: routes.all_products_collection_url }}">{{ section.settings.banner_button_1 | default: 'Shop now' }}</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="banner__item banner__item--middle">
+          <div class="banner__item__pic">
+            {% if section.settings.banner_image_2 %}
+              <img src="{{ section.settings.banner_image_2 | img_url: '400x500' }}" alt="{{ section.settings.banner_title_2 | escape }}">
+            {% else %}
+              <img src="{{ 'images/banner/banner-2.jpg' | asset_url }}" alt="">
+            {% endif %}
+          </div>
+          <div class="banner__item__text">
+            <h2>{{ section.settings.banner_title_2 | default: 'Accessories' }}</h2>
+            <a href="{{ section.settings.banner_url_2 | default: '/collections/accessories' }}">{{ section.settings.banner_button_2 | default: 'Shop now' }}</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="banner__item banner__item--last">
+          <div class="banner__item__pic">
+            {% if section.settings.banner_image_3 %}
+              <img src="{{ section.settings.banner_image_3 | img_url: '600x400' }}" alt="{{ section.settings.banner_title_3 | escape }}">
+            {% else %}
+              <img src="{{ 'images/banner/banner-3.jpg' | asset_url }}" alt="">
+            {% endif %}
+          </div>
+          <div class="banner__item__text">
+            <h2>{{ section.settings.banner_title_3 | default: 'Shoes Spring 2030' }}</h2>
+            <a href="{{ section.settings.banner_url_3 | default: '/collections/shoes' }}">{{ section.settings.banner_button_3 | default: 'Shop now' }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Banner Section End -->
+
+{% schema %}
+{
+  "name": "Banner Section",
+  "tag": "section",
+  "class": "banner-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Banner 1 (Large - Right)"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_1",
+      "label": "Banner Image 1",
+      "info": "Recommended size: 600x400px"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_1",
+      "label": "Banner Title 1",
+      "default": "Clothing Collections 2030"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_1",
+      "label": "Banner Link 1"
+    },
+    {
+      "type": "text",
+      "id": "banner_button_1",
+      "label": "Button Text 1",
+      "default": "Shop now"
+    },
+    {
+      "type": "header",
+      "content": "Banner 2 (Small - Left)"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_2",
+      "label": "Banner Image 2",
+      "info": "Recommended size: 400x500px"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_2",
+      "label": "Banner Title 2",
+      "default": "Accessories"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_2",
+      "label": "Banner Link 2"
+    },
+    {
+      "type": "text",
+      "id": "banner_button_2",
+      "label": "Button Text 2",
+      "default": "Shop now"
+    },
+    {
+      "type": "header",
+      "content": "Banner 3 (Large - Left Bottom)"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_3",
+      "label": "Banner Image 3",
+      "info": "Recommended size: 600x400px"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_3",
+      "label": "Banner Title 3",
+      "default": "Shoes Spring 2030"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_3",
+      "label": "Banner Link 3"
+    },
+    {
+      "type": "text",
+      "id": "banner_button_3",
+      "label": "Button Text 3",
+      "default": "Shop now"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner Section"
+    }
+  ]
+}
+{% endschema %}
+

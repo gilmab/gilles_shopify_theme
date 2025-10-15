@@ -1,0 +1,221 @@
+{% comment %}
+  Quantity selector snippet - Reusable quantity controls
+  
+  Parameters:
+  - id: Unique identifier for the input
+  - value: Current quantity value (default: 1)
+  - min: Minimum quantity (default: 1)
+  - max: Maximum quantity (default: 99)
+  - name: Input name attribute (default: "quantity")
+  - class: Additional CSS class (default: "pro-qty")
+{% endcomment %}
+
+{% assign qty_id = id | default: 'Quantity' %}
+{% assign qty_value = value | default: 1 %}
+{% assign qty_min = min | default: 1 %}
+{% assign qty_max = max | default: 99 %}
+{% assign qty_name = name | default: 'quantity' %}
+{% assign qty_class = class | default: 'pro-qty' %}
+
+<div class="{{ qty_class }} quantity-selector" data-id="{{ qty_id }}">
+  <button type="button" 
+          class="qtybtn dec" 
+          aria-label="{{ 'products.product.decrease_quantity' | t | default: 'Decrease quantity' }}"
+          title="{{ 'products.product.decrease_quantity' | t | default: 'Decrease quantity' }}">
+    <i class="fa fa-minus" aria-hidden="true"></i>
+  </button>
+  
+  <input type="number" 
+         id="{{ qty_id }}" 
+         name="{{ qty_name }}" 
+         value="{{ qty_value }}" 
+         min="{{ qty_min }}"
+         max="{{ qty_max }}"
+         step="1"
+         aria-label="{{ 'products.product.quantity' | t | default: 'Quantity' }}"
+         class="qty-input">
+  
+  <button type="button" 
+          class="qtybtn inc" 
+          aria-label="{{ 'products.product.increase_quantity' | t | default: 'Increase quantity' }}"
+          title="{{ 'products.product.increase_quantity' | t | default: 'Increase quantity' }}">
+    <i class="fa fa-plus" aria-hidden="true"></i>
+  </button>
+</div>
+
+<script>
+// Initialize quantity controls for this selector
+(function() {
+  const selector = document.querySelector('.quantity-selector[data-id="{{ qty_id }}"]');
+  if (!selector) return;
+  
+  const input = selector.querySelector('input');
+  const decBtn = selector.querySelector('.qtybtn.dec');
+  const incBtn = selector.querySelector('.qtybtn.inc');
+  
+  let isUpdating = false;
+  
+  function updateQuantity(newValue) {
+    if (isUpdating) return;
+    
+    const min = parseInt(input.getAttribute('min')) || 1;
+    const max = parseInt(input.getAttribute('max')) || 99;
+    
+    // Validate value
+    if (newValue < min) newValue = min;
+    if (newValue > max) newValue = max;
+    
+    input.value = newValue;
+    
+    // Trigger change event
+    const event = new Event('change', { bubbles: true });
+    input.dispatchEvent(event);
+  }
+  
+  // Decrease button
+  decBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    
+    if (isUpdating || this.disabled) return false;
+    
+    const currentValue = parseInt(input.value) || 1;
+    if (currentValue > parseInt(input.getAttribute('min'))) {
+      updateQuantity(currentValue - 1);
+    }
+    
+    return false;
+  });
+  
+  // Increase button
+  incBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    
+    if (isUpdating || this.disabled) return false;
+    
+    const currentValue = parseInt(input.value) || 1;
+    const maxValue = parseInt(input.getAttribute('max')) || 99;
+    
+    if (currentValue < maxValue) {
+      updateQuantity(currentValue + 1);
+    }
+    
+    return false;
+  });
+  
+  // Input validation
+  input.addEventListener('change', function() {
+    const value = parseInt(this.value) || 1;
+    const min = parseInt(this.getAttribute('min')) || 1;
+    const max = parseInt(this.getAttribute('max')) || 99;
+    
+    if (value < min) this.value = min;
+    if (value > max) this.value = max;
+  });
+  
+  // Prevent manual edit issues
+  input.addEventListener('keypress', function(e) {
+    // Allow only numbers
+    if (e.key && !/[0-9]/.test(e.key)) {
+      e.preventDefault();
+    }
+  });
+})();
+</script>
+
+<style>
+/* Quantity selector styles */
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid #e5e5e5;
+  border-radius: 50px;
+  overflow: hidden;
+  transition: all 0.3s;
+  background: white;
+}
+
+.quantity-selector:hover {
+  border-color: #e7ab3c;
+  box-shadow: 0 2px 8px rgba(231, 171, 60, 0.2);
+}
+
+.quantity-selector .qtybtn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  background: #f8f8f8;
+  color: #111111;
+  font-size: 14px;
+  transition: all 0.3s;
+  font-weight: 700;
+}
+
+.quantity-selector .qtybtn i {
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.quantity-selector .qtybtn.dec {
+  border-radius: 50px 0 0 50px;
+}
+
+.quantity-selector .qtybtn.inc {
+  border-radius: 0 50px 50px 0;
+}
+
+.quantity-selector .qtybtn:hover:not(:disabled) {
+  color: white;
+  transform: scale(1.05);
+}
+
+.quantity-selector .qtybtn.dec:hover:not(:disabled) {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+}
+
+.quantity-selector .qtybtn.inc:hover:not(:disabled) {
+  background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+}
+
+.quantity-selector .qtybtn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.quantity-selector .qtybtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #e0e0e0;
+}
+
+.quantity-selector input {
+  width: 58px;
+  height: 36px;
+  border: none;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111111;
+  background: white;
+}
+
+.quantity-selector input:focus {
+  outline: none;
+  background: #f9f9f9;
+}
+
+.quantity-selector input::-webkit-outer-spin-button,
+.quantity-selector input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-selector input[type=number] {
+  -moz-appearance: textfield;
+}
+</style>

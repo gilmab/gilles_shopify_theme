@@ -1,0 +1,396 @@
+{% comment %}
+  Homepage section with Male Fashion styling
+{% endcomment %}
+
+<div class="homepage">
+  {% if section.settings.logo != blank %}
+    <img src="{{ section.settings.logo | img_url: 'large' }}" class="logo" alt="{{ shop.name }}">
+  {% else %}
+    <img src="{{ 'weeklyhow-logo.png' | asset_url }}" class="logo" alt="{{ shop.name }}">
+  {% endif %}
+  
+  <h1>{{ section.settings.heading | default: 'Welcome to Shopify Theme Development course!' }}</h1>
+  <p>{{ section.settings.description | default: "Thank you so much for taking the course and I hope you will learn something from me." }}</p>
+  
+  {% if section.settings.show_hero %}
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero__slider owl-carousel">
+        {% for block in section.blocks %}
+          {% if block.type == 'hero_slide' %}
+            <div class="hero__items set-bg" 
+                 data-setbg="{{ block.settings.hero_image | img_url: '1920x800' }}"
+                 style="background-image: url('{{ block.settings.hero_image | img_url: '1920x800' }}')">
+              <div class="container">
+                <div class="row">
+                  <div class="col-xl-5 col-lg-7 col-md-8">
+                    <div class="hero__text">
+                      {% if block.settings.hero_subtitle != blank %}
+                        <h6>{{ block.settings.hero_subtitle }}</h6>
+                      {% endif %}
+                      {% if block.settings.hero_title != blank %}
+                        <h2>{{ block.settings.hero_title }}</h2>
+                      {% endif %}
+                      {% if block.settings.hero_description != blank %}
+                        <p>{{ block.settings.hero_description }}</p>
+                      {% endif %}
+                      {% if block.settings.hero_button_text != blank and block.settings.hero_button_url != blank %}
+                        <a href="{{ block.settings.hero_button_url }}" class="primary-btn">
+                          {{ block.settings.hero_button_text }} 
+                          <span class="arrow_right"></span>
+                        </a>
+                      {% endif %}
+                      <div class="hero__social">
+                        {% if settings.social_facebook_link != blank %}
+                          <a href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener">
+                            <i class="fa fa-facebook"></i>
+                          </a>
+                        {% endif %}
+                        {% if settings.social_twitter_link != blank %}
+                          <a href="{{ settings.social_twitter_link }}" target="_blank" rel="noopener">
+                            <i class="fa fa-twitter"></i>
+                          </a>
+                        {% endif %}
+                        {% if settings.social_pinterest_link != blank %}
+                          <a href="{{ settings.social_pinterest_link }}" target="_blank" rel="noopener">
+                            <i class="fa fa-pinterest"></i>
+                          </a>
+                        {% endif %}
+                        {% if settings.social_instagram_link != blank %}
+                          <a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener">
+                            <i class="fa fa-instagram"></i>
+                          </a>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if section.settings.show_featured_products %}
+    <!-- Featured Products Section -->
+    <section class="product spad">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-12">
+            <ul class="filter__controls">
+              <li class="active" data-filter="*">{{ 'sections.featured_products.best_sellers' | t | default: 'Best Sellers' }}</li>
+              <li data-filter=".new-arrivals">{{ 'sections.featured_products.new_arrivals' | t | default: 'New Arrivals' }}</li>
+              <li data-filter=".hot-sales">{{ 'sections.featured_products.hot_sales' | t | default: 'Hot Sales' }}</li>
+            </ul>
+          </div>
+        </div>
+        <div class="row product__filter">
+          {% assign featured_collection = collections[section.settings.featured_collection] %}
+          {% for product in featured_collection.products limit: section.settings.products_to_show %}
+            <div class="col-lg-3 col-md-6 col-sm-6 mix {% if forloop.index <= 3 %}new-arrivals{% else %}hot-sales{% endif %}">
+              <div class="product__item">
+                <div class="product__item__pic">
+                  {% if product.featured_image %}
+                    <img src="{{ product.featured_image | img_url: '300x300' }}" alt="{{ product.featured_image.alt | escape }}">
+                  {% endif %}
+                  {% if product.compare_at_price > product.price %}
+                    <span class="label">{{ 'products.product.sale' | t | default: 'Sale' }}</span>
+                  {% elsif product.tags contains 'new' %}
+                    <span class="label">{{ 'products.product.new' | t | default: 'New' }}</span>
+                  {% endif %}
+                  <ul class="product__hover">
+                    <li>
+                      <a href="{{ product.url }}" data-toggle="tooltip" title="{{ 'products.product.add_to_wishlist' | t | default: 'Add to Wishlist' }}">
+                        <img src="{{ 'images/icon/heart.png' | asset_url }}" alt="">
+                      </a>
+                    </li>
+                    <li>
+                      <a href="{{ product.url }}" data-toggle="tooltip" title="{{ 'products.product.compare' | t | default: 'Compare' }}">
+                        <img src="{{ 'images/icon/compare.png' | asset_url }}" alt="">
+                        <span>{{ 'products.product.compare' | t | default: 'Compare' }}</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="{{ product.url }}" data-toggle="tooltip" title="{{ 'products.product.quick_view' | t | default: 'Quick View' }}">
+                        <img src="{{ 'images/icon/search.png' | asset_url }}" alt="">
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="product__item__text">
+                  <h6><a href="{{ product.url }}">{{ product.title }}</a></h6>
+                  <a href="{{ product.url }}" class="add-cart">+ {{ 'products.product.add_to_cart' | t | default: 'Add To Cart' }}</a>
+                  <div class="rating">
+                    <!-- Star rating would go here -->
+                    {% assign rating = product.metafields.reviews.rating.value %}
+                    {% if rating %}
+                      {% for i in (1..5) %}
+                        {% if i <= rating %}
+                          <i class="fa fa-star"></i>
+                        {% else %}
+                          <i class="fa fa-star-o"></i>
+                        {% endif %}
+                      {% endfor %}
+                    {% else %}
+                      <i class="fa fa-star-o"></i>
+                      <i class="fa fa-star-o"></i>
+                      <i class="fa fa-star-o"></i>
+                      <i class="fa fa-star-o"></i>
+                      <i class="fa fa-star-o"></i>
+                    {% endif %}
+                  </div>
+                  <h5>
+                    {% if product.compare_at_price > product.price %}
+                      <span class="price-sale">{{ product.price | money }}</span>
+                      <span class="price-original">{{ product.compare_at_price | money }}</span>
+                    {% else %}
+                      {{ product.price | money }}
+                    {% endif %}
+                  </h5>
+                  {% if product.variants.size > 1 %}
+                    <div class="product__color__select">
+                      {% for option in product.options_with_values %}
+                        {% if option.name == 'Color' %}
+                          {% for value in option.values %}
+                            <label class="{% if forloop.first %}active{% endif %} {% if value contains 'Black' %}black{% else %}grey{% endif %}" for="pc-{{ forloop.index }}">
+                              <input type="radio" id="pc-{{ forloop.index }}" name="color" value="{{ value }}">
+                            </label>
+                          {% endfor %}
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if section.settings.show_banner %}
+    <!-- Banner Section -->
+    <section class="banner spad">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-7 offset-lg-4">
+            <div class="banner__item">
+              <div class="banner__item__pic">
+                {% if section.settings.banner_image_1 %}
+                  <img src="{{ section.settings.banner_image_1 | img_url: '600x400' }}" alt="{{ section.settings.banner_title_1 | escape }}">
+                {% endif %}
+              </div>
+              <div class="banner__item__text">
+                {% if section.settings.banner_title_1 != blank %}
+                  <h2>{{ section.settings.banner_title_1 }}</h2>
+                {% endif %}
+                {% if section.settings.banner_url_1 != blank %}
+                  <a href="{{ section.settings.banner_url_1 }}">{{ 'sections.banner.shop_now' | t | default: 'Shop now' }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="banner__item banner__item--middle">
+              <div class="banner__item__pic">
+                {% if section.settings.banner_image_2 %}
+                  <img src="{{ section.settings.banner_image_2 | img_url: '400x500' }}" alt="{{ section.settings.banner_title_2 | escape }}">
+                {% endif %}
+              </div>
+              <div class="banner__item__text">
+                {% if section.settings.banner_title_2 != blank %}
+                  <h2>{{ section.settings.banner_title_2 }}</h2>
+                {% endif %}
+                {% if section.settings.banner_url_2 != blank %}
+                  <a href="{{ section.settings.banner_url_2 }}">{{ 'sections.banner.shop_now' | t | default: 'Shop now' }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="banner__item banner__item--last">
+              <div class="banner__item__pic">
+                {% if section.settings.banner_image_3 %}
+                  <img src="{{ section.settings.banner_image_3 | img_url: '600x400' }}" alt="{{ section.settings.banner_title_3 | escape }}">
+                {% endif %}
+              </div>
+              <div class="banner__item__text">
+                {% if section.settings.banner_title_3 != blank %}
+                  <h2>{{ section.settings.banner_title_3 }}</h2>
+                {% endif %}
+                {% if section.settings.banner_url_3 != blank %}
+                  <a href="{{ section.settings.banner_url_3 }}">{{ 'sections.banner.shop_now' | t | default: 'Shop now' }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Homepage",
+  "settings": [
+    {
+      "type": "header",
+      "content": "General Settings"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome to Shopify Theme Development course!"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Thank you so much for taking the course and I hope you will learn something from me."
+    },
+    {
+      "type": "header",
+      "content": "Hero Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hero",
+      "label": "Show Hero Section",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Featured Products"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_products",
+      "label": "Show Featured Products",
+      "default": false
+    },
+    {
+      "type": "collection",
+      "id": "featured_collection",
+      "label": "Featured Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8,
+      "label": "Number of products to show"
+    },
+    {
+      "type": "header",
+      "content": "Banner Section"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_banner",
+      "label": "Show Banner Section",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_1",
+      "label": "Banner Image 1"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_1",
+      "label": "Banner Title 1"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_1",
+      "label": "Banner URL 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_2",
+      "label": "Banner Image 2"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_2",
+      "label": "Banner Title 2"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_2",
+      "label": "Banner URL 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "banner_image_3",
+      "label": "Banner Image 3"
+    },
+    {
+      "type": "text",
+      "id": "banner_title_3",
+      "label": "Banner Title 3"
+    },
+    {
+      "type": "url",
+      "id": "banner_url_3",
+      "label": "Banner URL 3"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero_slide",
+      "name": "Hero Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "hero_image",
+          "label": "Hero Image"
+        },
+        {
+          "type": "text",
+          "id": "hero_subtitle",
+          "label": "Hero Subtitle"
+        },
+        {
+          "type": "text",
+          "id": "hero_title",
+          "label": "Hero Title"
+        },
+        {
+          "type": "textarea",
+          "id": "hero_description",
+          "label": "Hero Description"
+        },
+        {
+          "type": "text",
+          "id": "hero_button_text",
+          "label": "Button Text"
+        },
+        {
+          "type": "url",
+          "id": "hero_button_url",
+          "label": "Button URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Homepage",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}

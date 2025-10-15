@@ -1,0 +1,76 @@
+{% comment %}
+  Male Fashion Footer
+  Identique à malefashion-master/index.html
+{% endcomment %}
+
+<!-- Footer Section Begin -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3 col-md-6 col-sm-6">
+        <div class="footer__about">
+          <div class="footer__logo">
+            <a href="{{ routes.root_url }}">
+              <img src="{{ 'images/footer-logo.png' | asset_url }}" alt="{{ shop.name }}">
+            </a>
+          </div>
+          <p>The customer is at the heart of our unique business model, which includes design.</p>
+          <a href="#"><img src="{{ 'images/payment.png' | asset_url }}" alt=""></a>
+        </div>
+      </div>
+      <div class="col-lg-2 offset-lg-1 col-md-3 col-sm-6">
+        <div class="footer__widget">
+          <h6>Shopping</h6>
+          <ul>
+            {% for link in linklists.footer-shopping.links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% endfor %}
+            {% if linklists.footer-shopping.links.size == 0 %}
+              <li><a href="{{ routes.all_products_collection_url }}">Clothing Store</a></li>
+              <li><a href="/collections/shoes">Trending Shoes</a></li>
+              <li><a href="/collections/accessories">Accessories</a></li>
+              <li><a href="/collections/sale">Sale</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-2 col-md-3 col-sm-6">
+        <div class="footer__widget">
+          <h6>Customer Service</h6>
+          <ul>
+            <li><a href="/pages/contact">Contact Us</a></li>
+            <li><a href="/pages/payment-methods">Payment Methods</a></li>
+            <li><a href="/pages/shipping">Delivery</a></li>
+            <li><a href="/pages/returns">Return & Exchanges</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-3 offset-lg-1 col-md-6 col-sm-6">
+        <div class="footer__widget">
+          <h6>NewLetter</h6>
+          <div class="footer__newslatter">
+            <p>Be the first to know about new arrivals, look books, sales & promos!</p>
+            <form action="/contact#newsletter" method="post" id="newsletter-form">
+              <input type="email" name="contact[email]" placeholder="Your email" required>
+              <button type="submit"><span class="icon_mail_alt"></span></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-lg-12 text-center">
+        <div class="footer__copyright__text">
+          <p>Copyright © 
+            <script>
+              document.write(new Date().getFullYear());
+            </script>
+            All rights reserved | {{ shop.name }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+<!-- Footer Section End -->
+

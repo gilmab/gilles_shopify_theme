@@ -1,0 +1,129 @@
+{% comment %}
+  Collection Template
+  Style Male Fashion - Identique à product__item
+{% endcomment %}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb__text" style="margin-top:15px;">
+          <h4>{{ collection.title }}</h4>
+          <div class="breadcrumb__links">
+            <a href="/">Home</a>
+            <a href="/collections">Collections</a>
+            <span>{{ collection.title }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- Shop Section Begin -->
+<section class="shop spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="shop__product__option">
+          <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="shop__product__option__left">
+                <p>Showing {{ collection.products_count }} results</p>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="shop__product__option__right">
+                {% if collection.description != blank %}
+                  <p style="text-align: right; color: #666;">{{ collection.description | strip_html | truncate: 100 }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% paginate collection.products by 12 %}
+        <div class="row product__filter">
+          {% for product in collection.products %}
+            {% assign first_variant = product.selected_or_first_available_variant %}
+            {% assign filter_class = '' %}
+            {% if product.tags contains 'new' or product.tags contains 'New' %}
+              {% assign filter_class = 'new-arrivals' %}
+            {% elsif product.tags contains 'sale' or product.tags contains 'Sale' %}
+              {% assign filter_class = 'hot-sales' %}
+            {% else %}
+              {% assign filter_class = 'new-arrivals' %}
+            {% endif %}
+            
+            <div class="col-lg-3 col-md-6 col-sm-6 mix {{ filter_class }}">
+              <div class="product__item {% if product.compare_at_price > product.price %}sale{% endif %}">
+                <a href="{{ product.url }}">
+                  <div class="product__item__pic set-bg" data-setbg="{{ product.featured_image | img_url: '500x500' }}" style="background-image: url('{{ product.featured_image | img_url: '500x500' }}');">
+                    {% if product.tags contains 'new' or product.tags contains 'New' %}
+                      <span class="label">New</span>
+                    {% elsif product.compare_at_price > product.price %}
+                      <span class="label">Sale</span>
+                    {% endif %}
+                  </div>
+                </a>
+                <div class="product__item__text">
+                  <h6><a href="{{ product.url }}">{{ product.title }}</a></h6>
+                  <h5 style="margin-top: 10px;">
+                    {% if product.compare_at_price > product.price %}
+                      <span class="price-sale">{{ product.price | money }}</span>
+                      <span class="price-original">{{ product.compare_at_price | money }}</span>
+                    {% else %}
+                      {{ product.price | money }}
+                    {% endif %}
+                  </h5>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="col-lg-12">
+              <div style="text-align: center; padding: 60px 20px;">
+                <h4 style="margin-bottom: 20px;">No products found in this collection</h4>
+                <p style="color: #666; margin-bottom: 30px;">Please check back later or browse other collections.</p>
+                <a href="/collections" class="primary-btn">Browse Collections</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if paginate.pages > 1 %}
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="product__pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}"><i class="fa fa-angle-left"></i></a>
+              {% endif %}
+              
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}">{{ part.title }}</a>
+                {% else %}
+                  {% if part.title == paginate.current_page %}
+                    <a class="active" href="{{ part.url }}">{{ part.title }}</a>
+                  {% else %}
+                    <span>{{ part.title }}</span>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+              
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}"><i class="fa fa-angle-right"></i></a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% endpaginate %}
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Shop Section End -->

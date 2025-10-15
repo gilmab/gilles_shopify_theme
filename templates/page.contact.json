@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "contact": {
+      "type": "contact",
+      "blocks": {
+        "block-1": {
+          "type": "contact_info",
+          "settings": {
+            "heading": "Store Location",
+            "content": "<p>123 Main Street<br />New York, NY 10001<br />United States<br /><a href='mailto:contact@shop.com' style='color: #e7ab3c;'>contact@shop.com</a></p>"
+          }
+        },
+        "block-2": {
+          "type": "contact_info",
+          "settings": {
+            "heading": "Phone",
+            "content": "<p><a href='tel:+15551234567' style='color: #e7ab3c;'>+1 (555) 123-4567</a></p>"
+          }
+        },
+        "block-3": {
+          "type": "contact_info",
+          "settings": {
+            "heading": "Opening Hours",
+            "content": "<p>Monday - Friday: 9:00 AM - 6:00 PM<br />Saturday: 10:00 AM - 4:00 PM<br />Sunday: Closed</p>"
+          }
+        }
+      },
+      "block_order": [
+        "block-1",
+        "block-2",
+        "block-3"
+      ],
+      "settings": {
+        "show_map": true,
+        "map_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d111551.9926412813!2d-90.27317134641879!3d38.606612219170856!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x54eab584e432360b%3A0x1c3bb99243deb742!2sUnited%20States!5e0!3m2!1sen!2sbd!4v1597926938024!5m2!1sen!2sbd",
+        "subtitle": "Information",
+        "title": "Contact Us",
+        "description": "As you might expect of a company that began as a high-end interiors contractor, we pay strict attention.",
+        "name_placeholder": "Name",
+        "email_placeholder": "Email",
+        "phone_placeholder": "Phone (Optional)",
+        "message_placeholder": "Message",
+        "button_text": "Send Message",
+        "success_title": "Thank you for contacting us!",
+        "success_message": "We have received your message and will get back to you as soon as possible."
+      }
+    }
+  },
+  "order": [
+    "contact"
+  ]
+}
+
+
+

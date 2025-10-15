@@ -1,0 +1,470 @@
+{% comment %}
+  404 Page Template
+  Style Male Fashion - Modern & User-Friendly
+{% endcomment %}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb__text">
+          <h4>404 Error</h4>
+          <div class="breadcrumb__links">
+            <a href="/">Home</a>
+            <span>Page Not Found</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- 404 Section Begin -->
+<section class="error-404 spad">
+  <div class="container">
+    <div class="row d-flex justify-content-center">
+      <div class="col-lg-8">
+        <div class="error-404__content">
+          <!-- 404 Icon/Number -->
+          <div class="error-number">
+            <h1>404</h1>
+            <div class="error-icon">
+              <i class="fa fa-search"></i>
+            </div>
+          </div>
+
+          <!-- Error Message -->
+          <div class="error-message">
+            <h2>{{ 'general.404.title' | t | default: 'Oops! Page Not Found' }}</h2>
+            <p>{{ 'general.404.subtext_html' | t | default: 'The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.' }}</p>
+          </div>
+
+          <!-- Search Box -->
+          <div class="error-search">
+            <form action="{{ routes.search_url }}" method="get" role="search">
+              <div class="search-input-group">
+                <input type="search" 
+                       name="q" 
+                       placeholder="Search for products, collections, or pages..." 
+                       autocomplete="off"
+                       class="search-input">
+                <button type="submit" class="search-btn">
+                  <i class="fa fa-search"></i>
+                  <span>Search</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="error-links">
+            <a href="/" class="btn-home">
+              <i class="fa fa-home"></i>
+              <span>Back to Home</span>
+            </a>
+            <a href="{{ routes.all_products_collection_url }}" class="btn-shop">
+              <i class="fa fa-shopping-bag"></i>
+              <span>Shop Now</span>
+            </a>
+            <a href="/pages/contact" class="btn-contact">
+              <i class="fa fa-envelope"></i>
+              <span>Contact Us</span>
+            </a>
+          </div>
+
+          <!-- Popular Collections -->
+          <div class="popular-sections">
+            <h3>Popular Collections</h3>
+            <div class="collections-grid">
+              {% for collection in collections limit: 4 %}
+                {% unless collection.handle == 'frontpage' %}
+                  <a href="{{ collection.url }}" class="collection-card">
+                    <div class="collection-image">
+                      {% if collection.image %}
+                        <img src="{{ collection.image | img_url: '300x300' }}" alt="{{ collection.title }}">
+                      {% elsif collection.products.first.featured_image %}
+                        <img src="{{ collection.products.first.featured_image | img_url: '300x300' }}" alt="{{ collection.title }}">
+                      {% else %}
+                        <img src="{{ 'images/product/product-1.jpg' | asset_url }}" alt="{{ collection.title }}">
+                      {% endif %}
+                    </div>
+                    <h4>{{ collection.title }}</h4>
+                  </a>
+                {% endunless %}
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- 404 Section End -->
+
+<style>
+/* ===================================
+   404 ERROR PAGE
+   =================================== */
+.error-404 {
+  padding: 80px 0 100px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+.error-404__content {
+  text-align: center;
+}
+
+/* ===================================
+   ERROR NUMBER
+   =================================== */
+.error-number {
+  position: relative;
+  margin-bottom: 50px;
+  animation: fadeInDown 0.8s ease;
+}
+
+.error-number h1 {
+  font-size: 180px;
+  font-weight: 900;
+  color: #e7ab3c;
+  line-height: 1;
+  margin: 0;
+  background: linear-gradient(135deg, #e7ab3c 0%, #f7d794 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 10px 30px rgba(231, 171, 60, 0.3);
+  letter-spacing: -10px;
+}
+
+.error-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 120px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.error-icon i {
+  font-size: 50px;
+  color: #e7ab3c;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+/* ===================================
+   ERROR MESSAGE
+   =================================== */
+.error-message {
+  margin-bottom: 50px;
+  animation: fadeInUp 1s ease 0.2s both;
+}
+
+.error-message h2 {
+  font-size: 42px;
+  font-weight: 800;
+  color: #111;
+  margin-bottom: 20px;
+}
+
+.error-message p {
+  font-size: 18px;
+  color: #666;
+  line-height: 1.8;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ===================================
+   SEARCH BOX
+   =================================== */
+.error-search {
+  margin-bottom: 50px;
+  animation: fadeInUp 1s ease 0.4s both;
+}
+
+.search-input-group {
+  display: flex;
+  max-width: 600px;
+  margin: 0 auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  border-radius: 50px;
+  overflow: hidden;
+  background: white;
+}
+
+.search-input {
+  flex: 1;
+  padding: 20px 30px;
+  border: none;
+  font-size: 16px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #999;
+}
+
+.search-btn {
+  padding: 20px 40px;
+  background: linear-gradient(135deg, #e7ab3c 0%, #f7d794 100%);
+  color: white;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-btn:hover {
+  background: linear-gradient(135deg, #f7d794 0%, #e7ab3c 100%);
+  transform: scale(1.05);
+}
+
+/* ===================================
+   QUICK LINKS
+   =================================== */
+.error-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 80px;
+  animation: fadeInUp 1s ease 0.6s both;
+}
+
+.error-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 35px;
+  border-radius: 50px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+  transition: all 0.4s;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.btn-home {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-home:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+}
+
+.btn-shop {
+  background: linear-gradient(135deg, #e7ab3c 0%, #f7d794 100%);
+  color: white;
+}
+
+.btn-shop:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(231, 171, 60, 0.4);
+}
+
+.btn-contact {
+  background: white;
+  color: #111;
+  border: 2px solid #e5e5e5;
+}
+
+.btn-contact:hover {
+  border-color: #e7ab3c;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+/* ===================================
+   POPULAR COLLECTIONS
+   =================================== */
+.popular-sections {
+  animation: fadeInUp 1s ease 0.8s both;
+}
+
+.popular-sections h3 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #111;
+  margin-bottom: 40px;
+}
+
+.collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 30px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.collection-card {
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.collection-card:hover {
+  transform: translateY(-10px);
+}
+
+.collection-image {
+  width: 100%;
+  height: 200px;
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  transition: all 0.3s;
+}
+
+.collection-card:hover .collection-image {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.collection-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.collection-card:hover .collection-image img {
+  transform: scale(1.1);
+}
+
+.collection-card h4 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+  transition: color 0.3s;
+}
+
+.collection-card:hover h4 {
+  color: #e7ab3c;
+}
+
+/* ===================================
+   ANIMATIONS
+   =================================== */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===================================
+   RESPONSIVE
+   =================================== */
+@media (max-width: 768px) {
+  .error-number h1 {
+    font-size: 120px;
+    letter-spacing: -5px;
+  }
+  
+  .error-icon {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .error-icon i {
+    font-size: 35px;
+  }
+  
+  .error-message h2 {
+    font-size: 28px;
+  }
+  
+  .error-message p {
+    font-size: 16px;
+  }
+  
+  .search-input-group {
+    flex-direction: column;
+    border-radius: 15px;
+  }
+  
+  .search-btn {
+    justify-content: center;
+  }
+  
+  .error-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .error-links a {
+    justify-content: center;
+  }
+  
+  .collections-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  
+  .popular-sections h3 {
+    font-size: 24px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Log 404 error for analytics
+  console.log('404 Error - Page not found:', window.location.href);
+  
+  // Optional: Send to analytics if you have GA
+  if (typeof gtag !== 'undefined') {
+    gtag('event', 'page_view', {
+      page_title: '404 - Page Not Found',
+      page_location: window.location.href
+    });
+  }
+  
+  // Auto-focus search input
+  const searchInput = document.querySelector('.search-input');
+  if (searchInput) {
+    setTimeout(function() {
+      searchInput.focus();
+    }, 500);
+  }
+});
+</script>

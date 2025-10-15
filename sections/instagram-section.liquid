@@ -1,0 +1,122 @@
+{% comment %}
+  Instagram Section
+  Identique à Male Fashion index.html
+{% endcomment %}
+
+<!-- Instagram Section Begin -->
+<section class="instagram spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="instagram__pic">
+          {% for block in section.blocks %}
+            {% if block.settings.link != blank %}
+              <a href="{{ block.settings.link }}" target="_blank" rel="noopener" class="instagram__pic__item set-bg" data-setbg="{{ block.settings.image | img_url: '400x400' }}" style="background-image: url('{{ block.settings.image | img_url: '400x400' }}');"></a>
+            {% else %}
+              <div class="instagram__pic__item set-bg" data-setbg="{{ block.settings.image | img_url: '400x400' }}" style="background-image: url('{{ block.settings.image | img_url: '400x400' }}');"></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="instagram__text">
+          <h2>{{ section.settings.title }}</h2>
+          <p>{{ section.settings.description }}</p>
+          <h3>{{ section.settings.hashtag }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Instagram Section End -->
+
+{% schema %}
+{
+  "name": "Instagram Section",
+  "tag": "section",
+  "class": "instagram-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Instagram"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+    },
+    {
+      "type": "text",
+      "id": "hashtag",
+      "label": "Hashtag",
+      "default": "#Male_Fashion"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "instagram_image",
+      "name": "Instagram Image",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Instagram Post Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Section",
+      "blocks": [
+        { "type": "instagram_image" },
+        { "type": "instagram_image" },
+        { "type": "instagram_image" },
+        { "type": "instagram_image" },
+        { "type": "instagram_image" },
+        { "type": "instagram_image" }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+/* Instagram links styled like divs */
+a.instagram__pic__item {
+  display: block;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+a.instagram__pic__item:hover {
+  transform: scale(1.05);
+  z-index: 10;
+}
+
+a.instagram__pic__item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.3s ease;
+}
+
+a.instagram__pic__item:hover::after {
+  background: rgba(0, 0, 0, 0.1);
+}
+</style>

@@ -1,0 +1,28 @@
+{% comment %}
+  Icon snippet - Easy way to use SVG icons
+  
+  Usage:
+  {% render 'icon', name: 'plus', size: '16', class: 'custom-class' %}
+  
+  Parameters:
+  - name: Icon name (required) - ex: 'plus', 'minus', 'heart'
+  - size: Width and height in pixels (default: 16)
+  - class: Additional CSS classes (optional)
+  - color: Fill color (optional, default: currentColor)
+  - aria_label: Accessibility label (optional)
+{% endcomment %}
+
+{% assign icon_name = name %}
+{% assign icon_size = size | default: 16 %}
+{% assign icon_class = class | default: '' %}
+{% assign icon_color = color | default: 'currentColor' %}
+{% assign icon_label = aria_label %}
+
+<svg class="icon icon-{{ icon_name }} {{ icon_class }}" 
+     width="{{ icon_size }}" 
+     height="{{ icon_size }}"
+     fill="{{ icon_color }}"
+     {% if icon_label %}aria-label="{{ icon_label }}"{% else %}aria-hidden="true"{% endif %}
+     role="img">
+  <use xlink:href="#icon-{{ icon_name }}"></use>
+</svg>

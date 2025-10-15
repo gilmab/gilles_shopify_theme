@@ -1,0 +1,62 @@
+{% comment %}
+  List Collections Template
+  Style Male Fashion - Identique à product__item
+{% endcomment %}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb__text" style="margin-top:15px;">
+          <h4>Collections</h4>
+          <div class="breadcrumb__links">
+            <a href="/">Home</a>
+            <span>Collections</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- Collections Section Begin -->
+<section class="shop spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="section-title">
+          <h2>Shop by Collection</h2>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row">
+      {% for collection in collections %}
+        {% unless collection.handle == 'frontpage' %}
+          <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="product__item">
+              <a href="{{ collection.url }}">
+                <div class="product__item__pic set-bg" 
+                     data-setbg="{% if collection.image %}{{ collection.image | img_url: '500x500' }}{% elsif collection.products.first.featured_image %}{{ collection.products.first.featured_image | img_url: '500x500' }}{% else %}{{ 'images/product/product-1.jpg' | asset_url }}{% endif %}" 
+                     style="background-image: url('{% if collection.image %}{{ collection.image | img_url: '500x500' }}{% elsif collection.products.first.featured_image %}{{ collection.products.first.featured_image | img_url: '500x500' }}{% else %}{{ 'images/product/product-1.jpg' | asset_url }}{% endif %}');">
+                </div>
+              </a>
+              <div class="collection-title style_title">
+                <h6>
+                  <a href="{{ collection.url }}">{{ collection.title }}</a>
+                </h6>
+              </div>
+            </div>
+          </div>
+        {% endunless %}
+      {% else %}
+        <div class="col-lg-12">
+          <p style="text-align: center; padding: 40px 0;">No collections available.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<!-- Collections Section End -->

@@ -1,0 +1,311 @@
+{% comment %}
+  Product form snippet for add to cart functionality
+{% endcomment %}
+
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<form action="/cart/add" method="post" enctype="multipart/form-data" id="AddToCartForm" class="product-form">
+  {% unless product.has_only_default_variant %}
+    {% for option in product.options_with_values %}
+      <div class="product__details__option">
+        <span>{{ option.name }}:</span>
+        
+        {% if option.name == 'Color' %}
+          <div class="product__details__option__color">
+            {% for value in option.values %}
+              <label class="c-{{ forloop.index }} {% if forloop.first %}active{% endif %}" for="sp-{{ forloop.index }}">
+                <input type="radio" id="sp-{{ forloop.index }}" name="properties[{{ option.name }}]" value="{{ value }}" {% if forloop.first %}checked{% endif %}>
+              </label>
+            {% endfor %}
+          </div>
+        {% elsif option.name == 'Size' %}
+          <div class="product__details__option__size">
+            {% for value in option.values %}
+              <label {% if forloop.first %}class="active"{% endif %} for="{{ value | handle }}">
+                {{ value }}
+                <input type="radio" id="{{ value | handle }}" name="properties[{{ option.name }}]" value="{{ value }}" {% if forloop.first %}checked{% endif %}>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <select name="properties[{{ option.name }}]" id="productSelect-{{ forloop.index }}">
+            {% for value in option.values %}
+              <option value="{{ value }}">{{ value }}</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+      </div>
+    {% endfor %}
+    
+    <!-- Variant Selection -->
+    <select name="id" id="productSelect" style="display: none;">
+      {% for variant in product.variants %}
+        {% if variant.available %}
+          <option value="{{ variant.id }}" 
+                  {% if variant == current_variant %}selected="selected"{% endif %}
+                  data-price="{{ variant.price | money }}"
+                  data-compare-price="{% if variant.compare_at_price %}{{ variant.compare_at_price | money }}{% endif %}"
+                  data-image="{% if variant.featured_image %}{{ variant.featured_image | img_url: '600x600' }}{% endif %}">
+            {{ variant.title }}
+          </option>
+        {% else %}
+          <option disabled="disabled">{{ variant.title }} - {{ 'products.product.sold_out' | t }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  {% else %}
+    <input type="hidden" name="id" value="{{ current_variant.id }}">
+  {% endunless %}
+  
+  <!-- Quantity & Add to Cart -->
+  <div class="product__details__cart__option">
+    <div class="quantity">
+      <div class="pro-qty" id="productProQty">
+        <button type="button" class="dec qtybtn">−</button>
+        <input type="number" id="Quantity" name="quantity" value="1" min="1" step="1">
+        <button type="button" class="inc qtybtn">+</button>
+      </div>
+    </div>
+    <button type="submit" name="add" id="AddToCart" class="primary-btn">
+      <span class="btn-text">add to cart</span>
+      <span class="btn-loading" style="display: none;">
+        <i class="fa fa-spinner fa-spin"></i> Adding...
+      </span>
+    </button>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // ========================================
+  // CLONE FORM TO REMOVE ALL LISTENERS
+  // ========================================
+  const productForm = document.getElementById('AddToCartForm');
+  
+  if (productForm) {
+    // Clone entire form to remove ALL existing listeners
+    const newForm = productForm.cloneNode(true);
+    productForm.parentNode.replaceChild(newForm, productForm);
+    
+    // Get fresh references after clone
+    const freshForm = document.getElementById('AddToCartForm');
+    const freshBtn = document.getElementById('AddToCart');
+    const qtyContainer = document.getElementById('productProQty');
+    
+    let isSubmitting = false;
+    
+    // ========================================
+    // QUANTITY BUTTONS +1/-1
+    // ========================================
+    if (qtyContainer) {
+      const qtyInput = qtyContainer.querySelector('input');
+      const incBtn = qtyContainer.querySelector('.inc');
+      const decBtn = qtyContainer.querySelector('.dec');
+      
+      incBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const val = parseInt(qtyInput.value) || 1;
+        qtyInput.value = val + 1;
+        console.log('+ clicked: ' + val + ' → ' + (val + 1));
+      }, true);
+      
+      decBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const val = parseInt(qtyInput.value) || 1;
+        if (val > 1) {
+          qtyInput.value = val - 1;
+          console.log('- clicked: ' + val + ' → ' + (val - 1));
+        }
+      }, true);
+    }
+    
+    // ========================================
+    // ADD TO CART SUBMIT
+    // ========================================
+    const btnText = freshBtn.querySelector('.btn-text');
+    const btnLoading = freshBtn.querySelector('.btn-loading');
+    
+    freshForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Prevent double-submit
+      if (isSubmitting) {
+        console.log('⚠️ Already submitting');
+        return false;
+      }
+      
+      isSubmitting = true;
+      freshBtn.disabled = true;
+      btnText.style.display = 'none';
+      btnLoading.style.display = 'inline';
+      
+      const formData = new FormData(this);
+      const productId = formData.get('id');
+      const quantity = parseInt(formData.get('quantity')) || 1;
+      
+      console.log('🛒 Adding:', productId, 'x' + quantity);
+      
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: productId, quantity: quantity })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log('✅ Success:', data);
+        
+        if (typeof showNotification === 'function') {
+          showNotification('Product added to cart!', 'success');
+        }
+        
+        updateCartCount();
+        
+        setTimeout(function() {
+          btnText.style.display = 'inline';
+          btnLoading.style.display = 'none';
+          freshBtn.disabled = false;
+          isSubmitting = false;
+        }, 1000);
+      })
+      .catch(error => {
+        console.error('❌ Error:', error);
+        
+        if (typeof showNotification === 'function') {
+          showNotification('Error adding to cart', 'error');
+        }
+        
+        btnText.style.display = 'inline';
+        btnLoading.style.display = 'none';
+        freshBtn.disabled = false;
+        isSubmitting = false;
+      });
+    }, { once: false, capture: true });
+  }
+  
+  // Quantity controls are handled by main.js automatically
+  
+  // Variant selection
+  const variantSelect = document.getElementById('productSelect');
+  if (variantSelect) {
+    variantSelect.addEventListener('change', function() {
+      const selectedOption = this.options[this.selectedIndex];
+      const price = selectedOption.getAttribute('data-price');
+      const comparePrice = selectedOption.getAttribute('data-compare-price');
+      const image = selectedOption.getAttribute('data-image');
+      
+      // Update price
+      const priceElement = document.querySelector('.product__details__price');
+      if (priceElement) {
+        if (comparePrice) {
+          priceElement.innerHTML = '<span class="price-sale">' + price + '</span> <span class="price-original">' + comparePrice + '</span>';
+        } else {
+          priceElement.textContent = price;
+        }
+      }
+      
+      // Update image
+      if (image) {
+        const mainImage = document.getElementById('ProductPhotoImg');
+        if (mainImage) {
+          mainImage.src = image;
+        }
+      }
+    });
+  }
+  
+  // Color/Size selection
+  const colorLabels = document.querySelectorAll('.product__details__option__color label');
+  const sizeLabels = document.querySelectorAll('.product__details__option__size label');
+  
+  [...colorLabels, ...sizeLabels].forEach(function(label) {
+    label.addEventListener('click', function() {
+      // Remove active class from siblings
+      const siblings = this.parentElement.querySelectorAll('label');
+      siblings.forEach(function(sibling) {
+        sibling.classList.remove('active');
+      });
+      
+      // Add active class to clicked label
+      this.classList.add('active');
+    });
+  });
+  
+  // Utility functions
+  function updateCartCount() {
+    fetch('/cart.js')
+      .then(response => response.json())
+      .then(data => {
+        const cartCountElements = document.querySelectorAll('.cart-count');
+        cartCountElements.forEach(function(element) {
+          element.textContent = data.item_count;
+        });
+        
+        const cartTotalElements = document.querySelectorAll('.cart-total');
+        cartTotalElements.forEach(function(element) {
+          element.textContent = formatMoney(data.total_price);
+        });
+      })
+      .catch(error => {
+        console.error('Error updating cart count:', error);
+      });
+  }
+  
+  function formatMoney(cents) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(cents / 100);
+  }
+  
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification--${type}`;
+    notification.textContent = message;
+    
+    // Add styles
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: 500;
+      z-index: 10000;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+    `;
+    
+    if (type === 'success') {
+      notification.style.backgroundColor = '#28a745';
+    } else if (type === 'error') {
+      notification.style.backgroundColor = '#dc3545';
+    } else {
+      notification.style.backgroundColor = '#007bff';
+    }
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+      notification.style.transform = 'translateX(0)';
+    }, 10);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+      notification.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 300);
+    }, 3000);
+  }
+});
+</script>
+

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no">
+    <meta name="theme-color" content="{{ settings.color_accent }}">
+    
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | img_url: '32x32' }}">
+    {%- endif -%}
+
+    {%- capture seo_title -%}
+      {%- assign title_separator = ' | ' -%}
+      {%- if template == 'index' -%}
+        {{ page_title }}{% if current_tags %}{{ title_separator }}{{ 'general.meta.tags' | t: tags: current_tags | escape }}{% endif %}{% if current_page != 1 %}{{ title_separator }}{{ 'general.meta.page' | t: page: current_page }}{% endif %}
+      {%- else -%}
+        {{ page_title }}{% if current_tags %}{{ title_separator }}{{ 'general.meta.tags' | t: tags: current_tags | escape }}{% endif %}{% if current_page != 1 %}{{ title_separator }}{{ 'general.meta.page' | t: page: current_page }}{% endif %}{{ title_separator }}{{ shop.name }}
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <title>{{ seo_title }}</title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    <link rel="canonical" href="{{ canonical_url }}">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- CSS Files -->
+    {{ 'bootstrap.min.css' | asset_url | stylesheet_tag }}
+    {{ 'font-awesome.min.css' | asset_url | stylesheet_tag }}
+    <!-- Font Awesome CDN Fallback -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    {{ 'elegant-icons.css' | asset_url | stylesheet_tag }}
+    {{ 'nice-select.css' | asset_url | stylesheet_tag }}
+    {{ 'owl.carousel.min.css' | asset_url | stylesheet_tag }}
+    {{ 'slicknav.min.css' | asset_url | stylesheet_tag }}
+    {{ 'magnific-popup.css' | asset_url | stylesheet_tag }}
+    {{ 'style.css' | asset_url | stylesheet_tag }}
+    {{ 'application.css' | asset_url | stylesheet_tag }}
+
+    <!-- JavaScript Files -->
+    {{ 'jquery.min.js' | asset_url | script_tag }}
+    {{ 'bootstrap.min.js' | asset_url | script_tag }}
+    {{ 'owl.carousel.min.js' | asset_url | script_tag }}
+    {{ 'application.js' | asset_url | script_tag }}
+
+    {{ content_for_header }}
+
+    <!-- Header hook for plugins -->
+    {% render 'meta-tags' %}
+
+    <script>
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+      
+      window.theme = window.theme || {};
+      window.theme.strings = {
+        addToCart: {{ 'products.product.add_to_cart' | t | json }},
+        soldOut: {{ 'products.product.sold_out' | t | json }},
+        unavailable: {{ 'products.product.unavailable' | t | json }},
+        stockLabel: {{ 'products.product.stock_label' | t: count: '[count]' | json }},
+        savePrice: {{ 'products.general.regular_price' | t | json }},
+        regularPrice: {{ 'products.general.regular_price' | t | json }},
+        salePrice: {{ 'products.general.sale_price' | t | json }},
+        sale: {{ 'products.general.sale' | t | json }},
+        showMore: {{ 'general.filters.show_more' | t | json }},
+        showLess: {{ 'general.filters.show_less' | t | json }},
+        addressError: {{ 'sections.map.address_error' | t | json }},
+        addressNoResults: {{ 'sections.map.address_no_results' | t | json }},
+        addressQueryLimit: {{ 'sections.map.address_query_limit_html' | t | json }},
+        authError: {{ 'sections.map.auth_error_html' | t | json }},
+        newWindow: {{ 'general.accessibility.link_messages.new_window' | t | json }},
+        external: {{ 'general.accessibility.link_messages.external' | t | json }},
+        newWindowExternal: {{ 'general.accessibility.link_messages.new_window_and_external' | t | json }}
+      };
+      
+      window.theme.settings = {
+        cartType: {{ settings.cart_type | json }},
+        gridType: {{ settings.product_grid_type | json }},
+        recentlyViewedEnabled: false,
+        predictiveSearch: {{ settings.predictive_search_enabled | json }},
+        predictiveSearchType: {{ settings.search_type | json }},
+        inventoryQuantity: {{ settings.inventory_quantity | json }},
+        quickView: {{ settings.quick_shop_enabled | json }},
+        themeName: 'Elizabeth Clean + Male Fashion',
+        themeVersion: '2.0.0'
+      };
+    </script>
+
+    {%- if request.page_type contains 'customers/' -%}
+      <script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer="defer"></script>
+    {%- endif -%}
+  </head>
+
+  <body class="template-{{ template | replace: '.', '-' }}">
+    <!-- SVG Icon Sprite -->
+    {% render 'icon-sprite' %}
+    
+    <!-- Page Preloder -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Skip to content link -->
+    <a class="visually-hidden" href="#MainContent">{{ 'general.accessibility.skip_to_text' | t }}</a>
+    
+    <!-- Male Fashion Header -->
+    {% render 'header-malefashion' %}
+
+    <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
+        {{ content_for_layout }}
+    </main>
+
+    <!-- Male Fashion Footer -->
+    {% render 'footer-malefashion' %}
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" aria-label="{{ 'general.accessibility.back_to_top' | t | default: 'Back to top' }}">
+        <i class="fa fa-chevron-up"></i>
+    </button>
+
+    <!-- Male Fashion JS Plugins -->
+    <script src="{{ 'jquery-3.3.1.min.js' | asset_url }}"></script>
+    <script src="{{ 'bootstrap.min.js' | asset_url }}"></script>
+    <script src="{{ 'jquery.nice-select.min.js' | asset_url }}"></script>
+    <script src="{{ 'jquery.nicescroll.min.js' | asset_url }}"></script>
+    <script src="{{ 'jquery.magnific-popup.min.js' | asset_url }}"></script>
+    <script src="{{ 'jquery.countdown.min.js' | asset_url }}"></script>
+    <script src="{{ 'jquery.slicknav.js' | asset_url }}"></script>
+    <script src="{{ 'mixitup.min.js' | asset_url }}"></script>
+    <script src="{{ 'owl.carousel.min.js' | asset_url }}"></script>
+    <script src="{{ 'main.js' | asset_url }}"></script>
+    
+    <!-- Hero Slider - Autoplay only (no navigation buttons) -->
+    <script>
+    (function($) {
+      'use strict';
+      
+      // Wait for everything to be loaded
+      $(window).on('load', function() {
+        console.log('✅ Hero slider configured with autoplay - Navigation buttons disabled');
+        
+        // Verify Font Awesome is loaded
+        setTimeout(function() {
+          var testIcon = $('<i class="fa fa-check" style="position:absolute;left:-9999px;"></i>');
+          $('body').append(testIcon);
+          
+          var computedStyle = window.getComputedStyle(testIcon[0], ':before');
+          var fontFamily = computedStyle.getPropertyValue('font-family');
+          
+          if (fontFamily.indexOf('FontAwesome') === -1) {
+            console.warn('⚠️ Font Awesome may not be loaded correctly');
+          } else {
+            console.log('✅ Font Awesome loaded successfully');
+          }
+          
+          testIcon.remove();
+        }, 500);
+      });
+      
+    })(jQuery);
+    </script>
+
+    <!-- Shopify scripts -->
+    <script>
+      Shopify = window.Shopify || {};
+      Shopify.theme = window.theme;
+      Shopify.routes = {
+        cart_url: '{{ routes.cart_url }}',
+        cart_add_url: '{{ routes.cart_add_url }}',
+        cart_change_url: '{{ routes.cart_change_url }}',
+        cart_update_url: '{{ routes.cart_update_url }}',
+        predictive_search_url: '{{ routes.predictive_search_url }}'
+      };
+    </script>
+
+    {% if template contains 'product' %}
+      <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+    {% endif %}
+    
+    <!-- Product Filter & Add to Cart functionality -->
+    <script>
+    (function($) {
+      'use strict';
+      
+      // ========================================
+      // Variant Selection
+      // ========================================
+      $('.product__color__select label').on('click', function() {
+        var $label = $(this);
+        var $productItem = $label.closest('[data-product-id]');
+        var productId = $productItem.data('product-id');
+        var variantId = $label.data('variant-id');
+        var variantPrice = $label.data('variant-price');
+        var available = $label.data('available');
+        
+        // Update active state
+        $label.siblings('label').removeClass('active');
+        $label.addClass('active');
+        
+        // Update the add to cart button with new variant
+        var $addCartBtn = $productItem.find('.add-cart');
+        $addCartBtn.attr('data-variant-id', variantId);
+        $addCartBtn.attr('data-available', available);
+        
+        // Update price if different
+        if (variantPrice) {
+          $productItem.find('.product__item__text h5').html(variantPrice);
+        }
+        
+        // Disable button if not available
+        if (available === 'false' || available === false) {
+          $addCartBtn.text('Out of Stock').addClass('disabled');
+        } else {
+          $addCartBtn.text('+ Add To Cart').removeClass('disabled');
+        }
+      });
+      
+      // ========================================
+      // Add to Cart - Male Fashion Style (Simple)
+      // ========================================
+      $(document).on('click', '.product__item .add-cart', function(e) {
+        e.preventDefault();
+        
+        var $btn = $(this);
+        
+        // Check if disabled or loading
+        if ($btn.hasClass('disabled') || $btn.hasClass('loading')) {
+          return;
+        }
+        
+        var variantId = $btn.data('variant-id');
+        var productTitle = $btn.data('product-title');
+        var productImage = $btn.data('product-image');
+        var available = $btn.data('available');
+        
+        if (!variantId) {
+          showNotification('Please select a variant', 'error');
+          return;
+        }
+        
+        if (available === 'false' || available === false) {
+          showNotification('This product is out of stock', 'error');
+          return;
+        }
+        
+        // Add to cart
+        addToCartSimple($btn, variantId, productTitle, productImage);
+      });
+      
+      // ========================================
+      // Add to Cart Simple - Male Fashion Style
+      // ========================================
+      function addToCartSimple($btn, variantId, productTitle, productImage) {
+        // Show loading
+        var originalText = $btn.text();
+        $btn.addClass('loading').text('Adding...');
+        
+        $.ajax({
+          type: 'POST',
+          url: '/cart/add.js',
+          data: {
+            id: variantId,
+            quantity: 1
+          },
+          dataType: 'json',
+          success: function(item) {
+            // Reset button
+            $btn.removeClass('loading').text(originalText);
+            
+            // Update cart count in header
+            $.getJSON('/cart.js', function(cart) {
+              $('.cart-count, .tip-count').text(cart.item_count);
+              $('.cart-total, .header__cart__price span').text(formatMoney(cart.total_price));
+            });
+            
+            // Show notification
+            showNotification(productTitle + ' added to cart!', 'success');
+            
+            // Animate cart icon
+            $('.shopping_cart, .icon_bag_alt, .cart-link img').addClass('cart-animate');
+            setTimeout(function() {
+              $('.shopping_cart, .icon_bag_alt, .cart-link img').removeClass('cart-animate');
+            }, 600);
+          },
+          error: function(xhr) {
+            $btn.removeClass('loading').text(originalText);
+            
+            var errorMsg = 'Error adding to cart';
+            try {
+              var response = JSON.parse(xhr.responseText);
+              if (response.description) {
+                errorMsg = response.description;
+              }
+            } catch(e) {}
+            
+            showNotification(errorMsg, 'error');
+          }
+        });
+      }
+      
+      // Helper: Format Money
+      function formatMoney(cents) {
+        if (!cents) return '$0.00';
+        var dollars = (cents / 100).toFixed(2);
+        return '$' + dollars.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+      
+      // ========================================
+      // Remove from Cart Button Click
+      // ========================================
+      $(document).on('click', '.remove-from-cart', function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        
+        var $btn = $(this);
+        
+        // Prevent double click - Check if already processing
+        if ($btn.hasClass('loading') || $btn.data('is-removing')) {
+          console.warn('⚠️ Already removing this item, please wait...');
+          return false;
+        }
+        
+        var variantId = $btn.data('variant-id');
+        var productTitle = $btn.data('product-title');
+        
+        // Mark as processing
+        $btn.data('is-removing', true);
+        
+        removeFromCart($btn, variantId, productTitle);
+      });
+      
+      // ========================================
+      // Remove from Cart Function
+      // ========================================
+      function removeFromCart($btn, variantId, productTitle) {
+        // Show loading state
+        var $controls = $btn.closest('.product__cart__controls');
+        $btn.addClass('loading').prop('disabled', true);
+        $btn.html('<i class="fa fa-spinner fa-spin"></i> Removing...');
+        
+        console.log('🗑️ Removing from cart - Variant ID:', variantId);
+        
+        // Get current cart to find the line item
+        $.getJSON('/cart.js', function(cart) {
+          // Find the line item with this variant
+          var lineItem = null;
+          var lineIndex = 1;
+          
+          for (var i = 0; i < cart.items.length; i++) {
+            if (cart.items[i].variant_id == variantId) {
+              lineItem = cart.items[i];
+              lineIndex = i + 1;
+              break;
+            }
+          }
+          
+          if (!lineItem) {
+            // Not in cart, just update UI
+            console.log('ℹ️ Item not in cart, updating UI only');
+            $controls.find('.cart-actions').hide();
+            $controls.find('.add-cart').fadeIn(300).html('<i class="fa fa-shopping-cart"></i> Add To Cart');
+            
+            // Reset processing flag
+            $btn.removeClass('loading').prop('disabled', false).data('is-removing', false);
+            return;
+          }
+          
+          console.log('📦 Found line item:', lineIndex, '- Removing...');
+          
+          // Remove from cart (set quantity to 0)
+          $.ajax({
+            type: 'POST',
+            url: '/cart/change.js',
+            data: {
+              line: lineIndex,
+              quantity: 0
+            },
+            dataType: 'json',
+            success: function(cart) {
+              console.log('✅ Item removed successfully');
+              
+              // Reset processing flag
+              $btn.removeClass('loading').prop('disabled', false).data('is-removing', false);
+              
+              // Hide action buttons, show Add to Cart button
+              $controls.find('.cart-actions').fadeOut(200, function() {
+                $controls.find('.add-cart').fadeIn(300).html('<i class="fa fa-shopping-cart"></i> Add To Cart');
+              });
+              
+              // Update cart automatically
+              updateCartDisplay();
+              
+              // Show notification
+              showNotification(productTitle + ' removed from cart', 'info');
+            },
+            error: function(xhr, status, error) {
+              console.error('❌ Error removing from cart:', error);
+              
+              // Reset button state
+              $btn.removeClass('loading').prop('disabled', false).data('is-removing', false);
+              $btn.html('<i class="fa fa-trash-o"></i> Remove');
+              
+              // Show error notification
+              var errorMsg = 'Error removing product from cart';
+              try {
+                var response = JSON.parse(xhr.responseText);
+                if (response.description) {
+                  errorMsg = response.description;
+                }
+              } catch(e) {}
+              
+              showNotification(errorMsg, 'error');
+            }
+          });
+        }).fail(function() {
+          // Error getting cart
+          console.error('❌ Error getting cart');
+          $btn.removeClass('loading').prop('disabled', false).data('is-removing', false);
+          $btn.html('<i class="fa fa-trash-o"></i> Remove');
+          showNotification('Error accessing cart', 'error');
+        });
+      }
+      
+      // ========================================
+      // Update Cart Display Automatically
+      // ========================================
+      function updateCartDisplay() {
+        $.getJSON('/cart.js', function(cart) {
+          // Update cart count in all possible selectors
+          $('.cart-count, .tip-count').text(cart.item_count);
+          
+          // Update header__nav__option (Male Fashion header)
+          $('.header__nav__option .icon_bag_alt').next('span').text(cart.item_count);
+          $('.header__nav__option a span').text(cart.item_count);
+          
+          // Update any element with data-cart-count attribute
+          $('[data-cart-count]').text(cart.item_count).attr('data-cart-count', cart.item_count);
+          
+          // Update cart total
+          $('.cart-total').text(Shopify.formatMoney(cart.total_price));
+          
+          // Update header cart price if exists
+          if ($('.header__cart__price').length) {
+            $('.header__cart__price span').text(Shopify.formatMoney(cart.total_price));
+          }
+          
+          // Update Male Fashion header cart price
+          if ($('.header__nav__option .header__cart__price').length) {
+            $('.header__nav__option .header__cart__price span').text(Shopify.formatMoney(cart.total_price));
+          }
+          
+          // Show/hide cart count badge
+          if (cart.item_count > 0) {
+            $('.cart-count, .tip-count').show();
+            if ($('.header__nav__option .tip-count').length === 0 && cart.item_count > 0) {
+              $('.header__nav__option .icon_bag_alt').after('<span class="tip-count">' + cart.item_count + '</span>');
+            }
+          } else {
+            $('.tip-count').hide();
+          }
+          
+          // Update all add-to-cart buttons states
+          checkCartItems(cart);
+          
+          console.log('🛒 Cart updated:', cart.item_count, 'items -', Shopify.formatMoney(cart.total_price));
+        });
+      }
+      
+      // ========================================
+      // Check which items are in cart
+      // ========================================
+      function checkCartItems(cart) {
+        // Check all product controls
+        $('.product__cart__controls').each(function() {
+          var $controls = $(this);
+          var variantId = $controls.data('variant-id');
+          var isInCart = false;
+          
+          // Check if this variant is in cart
+          for (var i = 0; i < cart.items.length; i++) {
+            if (cart.items[i].variant_id == variantId) {
+              isInCart = true;
+              break;
+            }
+          }
+          
+          if (isInCart) {
+            // Show action buttons, hide add to cart
+            $controls.find('.add-cart').hide();
+            $controls.find('.cart-actions').show();
+          } else {
+            // Show add to cart, hide action buttons
+            $controls.find('.cart-actions').hide();
+            $controls.find('.add-cart').show().html('<i class="fa fa-shopping-cart"></i> Add To Cart');
+          }
+        });
+      }
+      
+      // ========================================
+      // Enhanced Cart Notification
+      // ========================================
+      function showCartNotification(productTitle, productImage, action) {
+        var message = action === 'added' 
+          ? productTitle + ' added to cart!' 
+          : productTitle + ' removed from cart';
+        
+        // Remove existing notification
+        $('.cart-notification').remove();
+        
+        // Create notification with product image
+        var $notification = $('<div class="cart-notification success">' +
+          '<div class="notification-content">' +
+            (productImage ? '<img src="' + productImage + '" alt="' + productTitle + '" class="notification-image">' : '') +
+            '<div class="notification-text">' +
+              '<div class="notification-title">' + (action === 'added' ? 'Added to Cart!' : 'Removed from Cart') + '</div>' +
+              '<div class="notification-message">' + productTitle + '</div>' +
+            '</div>' +
+            '<a href="/cart" class="notification-cta">View Cart</a>' +
+          '</div>' +
+        '</div>');
+        
+        // Append to body
+        $('body').append($notification);
+        
+        // Show notification
+        setTimeout(function() {
+          $notification.addClass('show');
+        }, 100);
+        
+        // Hide after 4 seconds
+        setTimeout(function() {
+          $notification.removeClass('show');
+          setTimeout(function() {
+            $notification.remove();
+          }, 300);
+        }, 4000);
+      }
+      
+      // Initialize cart state on page load
+      $(document).ready(function() {
+        setTimeout(function() {
+          updateCartDisplay();
+        }, 500);
+      });
+      
+      
+      // ========================================
+      // Compare
+      // ========================================
+      $(document).on('click', '.add-to-compare', function(e) {
+        e.preventDefault();
+        
+        var $btn = $(this);
+        var productId = $btn.data('product-id');
+        
+        // Get compare list from localStorage
+        var compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+        
+        // Check if already in compare
+        var index = compareList.indexOf(productId);
+        
+        if (index > -1) {
+          // Remove from compare
+          compareList.splice(index, 1);
+          $btn.removeClass('active');
+          showNotification('Removed from compare', 'info');
+        } else {
+          // Limit to 4 products
+          if (compareList.length >= 4) {
+            showNotification('You can only compare up to 4 products', 'error');
+            return;
+          }
+          
+          // Add to compare
+          compareList.push(productId);
+          $btn.addClass('active');
+          showNotification('Added to compare!', 'success');
+        }
+        
+        // Save to localStorage
+        localStorage.setItem('compareList', JSON.stringify(compareList));
+        
+        // Update compare count if exists
+        $('.compare-count').text(compareList.length);
+      });
+      
+      // ========================================
+      // Notification System
+      // ========================================
+      function showNotification(message, type) {
+        type = type || 'info';
+        
+        // Remove existing notification
+        $('.product-notification').remove();
+        
+        // Create notification
+        var $notification = $('<div class="product-notification ' + type + '">' +
+          '<div class="notification-content">' +
+            '<span class="notification-icon">' +
+              (type === 'success' ? '<i class="fa fa-check-circle"></i>' : 
+               type === 'error' ? '<i class="fa fa-exclamation-circle"></i>' : 
+               '<i class="fa fa-info-circle"></i>') +
+            '</span>' +
+            '<span class="notification-message">' + message + '</span>' +
+          '</div>' +
+        '</div>');
+        
+        // Append to body
+        $('body').append($notification);
+        
+        // Show notification
+        setTimeout(function() {
+          $notification.addClass('show');
+        }, 100);
+        
+        // Hide after 3 seconds
+        setTimeout(function() {
+          $notification.removeClass('show');
+          setTimeout(function() {
+            $notification.remove();
+          }, 300);
+        }, 3000);
+      }
+      
+      // Make showNotification globally available
+      window.showNotification = showNotification;
+      
+      // Format money helper
+      Shopify.formatMoney = function(cents, format) {
+        // Validation des entrées
+        if (cents == null || cents === undefined || isNaN(cents)) {
+          return '$0.00';
+        }
+        
+        var value = '';
+        var placeholderRegex = /\{\{\s*(\w+)\s*\}\}/;
+        var formatString = format || '${{amount}}';
+
+        function defaultOption(opt, def) {
+          return (typeof opt == 'undefined' ? def : opt);
+        }
+
+        function formatWithDelimiters(number, precision, thousands, decimal) {
+          precision = defaultOption(precision, 2);
+          thousands = defaultOption(thousands, ',');
+          decimal = defaultOption(decimal, '.');
+
+          if (isNaN(number) || number == null) {
+            return 0;
+          }
+
+          number = (number/100.0).toFixed(precision);
+
+          var parts = number.split('.'),
+              dollars = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands),
+              cents = parts[1] ? (decimal + parts[1]) : '';
+
+          return dollars + cents;
+        }
+
+        // Vérifier si le formatString contient un placeholder valide
+        var match = formatString.match(placeholderRegex);
+        if (!match || !match[1]) {
+          // Si pas de match, retourner un format par défaut
+          return '$' + formatWithDelimiters(cents, 2);
+        }
+
+        switch(match[1]) {
+          case 'amount':
+            value = formatWithDelimiters(cents, 2);
+            break;
+          case 'amount_no_decimals':
+            value = formatWithDelimiters(cents, 0);
+            break;
+          case 'amount_with_comma_separator':
+            value = formatWithDelimiters(cents, 2, '.', ',');
+            break;
+          case 'amount_no_decimals_with_comma_separator':
+            value = formatWithDelimiters(cents, 0, '.', ',');
+            break;
+        }
+
+        return formatString.replace(placeholderRegex, value);
+      };
+      
+    })(jQuery);
+    </script>
+  </body>
+</html>

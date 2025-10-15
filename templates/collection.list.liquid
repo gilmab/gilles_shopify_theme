@@ -1,0 +1,135 @@
+{% comment %}
+  Collection List Template
+  Style Male Fashion - Identique à product__item
+{% endcomment %}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb__text">
+          <h4>Shop</h4>
+          <div class="breadcrumb__links">
+            <a href="/">Home</a>
+            <span>Shop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- Shop Section Begin -->
+<section class="shop spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="shop__product__option">
+          <div class="row">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="shop__product__option__left">
+                <p>Showing {{ collection.products.size }} results</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% paginate collection.products by 12 %}
+        <div class="row">
+          {% for product in collection.products %}
+            {% assign first_variant = product.selected_or_first_available_variant %}
+            
+            <div class="col-lg-3 col-md-4 col-sm-6">
+              <div class="product__item {% if product.compare_at_price > product.price %}sale{% endif %}">
+                <div class="product__item__pic set-bg" data-setbg="{{ product.featured_image | img_url: '500x500' }}" style="background-image: url('{{ product.featured_image | img_url: '500x500' }}');">
+                  {% if product.tags contains 'new' or product.tags contains 'New' %}
+                    <span class="label">New</span>
+                  {% elsif product.compare_at_price > product.price %}
+                    <span class="label">Sale</span>
+                  {% endif %}
+                  <ul class="product__hover">
+                    <li><a href="#" class="add-to-compare" data-product-id="{{ product.id }}"><img src="{{ 'images/icon/compare.png' | asset_url }}" alt=""> <span>Compare</span></a></li>
+                    <li><a href="{{ product.url }}"><img src="{{ 'images/icon/search.png' | asset_url }}" alt=""></a></li>
+                  </ul>
+                </div>
+                <div class="product__item__text">
+                  <h6><a href="{{ product.url }}">{{ product.title }}</a></h6>
+                  <a href="#" 
+                     class="add-cart" 
+                     data-product-id="{{ product.id }}" 
+                     data-variant-id="{{ first_variant.id }}"
+                     data-product-title="{{ product.title | escape }}"
+                     data-product-image="{{ product.featured_image | img_url: '100x100' }}"
+                     data-available="{{ first_variant.available }}">+ Add To Cart</a>
+                  <h5>
+                    {% if product.compare_at_price > product.price %}
+                      <span class="price-sale">{{ product.price | money }}</span>
+                      <span class="price-original">{{ product.compare_at_price | money }}</span>
+                    {% else %}
+                      {{ product.price | money }}
+                    {% endif %}
+                  </h5>
+                  {% if product.variants.size > 1 %}
+                    <div class="product__color__select" data-product-id="{{ product.id }}">
+                      {% for variant in product.variants limit: 3 %}
+                        <label for="pc-{{ product.id }}-{{ forloop.index }}" 
+                               class="{% if forloop.first %}active {% endif %}{% cycle 'black', 'grey', '' %}"
+                               data-variant-id="{{ variant.id }}"
+                               data-variant-price="{{ variant.price | money }}"
+                               data-available="{{ variant.available }}">
+                          <input type="radio" 
+                                 id="pc-{{ product.id }}-{{ forloop.index }}" 
+                                 name="variant-{{ product.id }}" 
+                                 value="{{ variant.id }}"
+                                 {% if forloop.first %}checked{% endif %}>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="col-lg-12">
+              <p>No products found in this collection.</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if paginate.pages > 1 %}
+        <div class="row">
+          <div class="col-lg-12">
+            <div class="product__pagination">
+              {% if paginate.previous %}
+                <a href="{{ paginate.previous.url }}"><i class="fa fa-angle-left"></i></a>
+              {% endif %}
+              
+              {% for part in paginate.parts %}
+                {% if part.is_link %}
+                  <a href="{{ part.url }}">{{ part.title }}</a>
+                {% else %}
+                  {% if part.title == paginate.current_page %}
+                    <a class="active" href="{{ part.url }}">{{ part.title }}</a>
+                  {% else %}
+                    <span>{{ part.title }}</span>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+              
+              {% if paginate.next %}
+                <a href="{{ paginate.next.url }}"><i class="fa fa-angle-right"></i></a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        {% endpaginate %}
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Shop Section End -->

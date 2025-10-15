@@ -1,0 +1,130 @@
+{% comment %}
+  Categories Section with Deal Countdown
+  Identique à Male Fashion index.html
+{% endcomment %}
+
+<!-- Categories Section Begin -->
+<section class="categories spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-3">
+        <div class="categories__text">
+          <h2>{{ section.settings.title_line_1 }} <br /> 
+            <span>{{ section.settings.title_line_2 }}</span> <br /> 
+            {{ section.settings.title_line_3 }}
+          </h2>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="categories__hot__deal">
+          <img src="{{ section.settings.deal_image | img_url: 'master' }}" alt="">
+          <div class="hot__deal__sticker">
+            <span>{{ section.settings.deal_label }}</span>
+            <h5>{{ section.settings.deal_price }}</h5>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 offset-lg-1">
+        <div class="categories__deal__countdown">
+          <span>{{ section.settings.countdown_label }}</span>
+          <h2>{{ section.settings.countdown_product_title }}</h2>
+          <div class="categories__deal__countdown__timer" id="countdown" data-date="{{ section.settings.countdown_date }}">
+            <div class="cd-item">
+              <span>0</span>
+              <p>Days</p>
+            </div>
+            <div class="cd-item">
+              <span>0</span>
+              <p>Hours</p>
+            </div>
+            <div class="cd-item">
+              <span>0</span>
+              <p>Minutes</p>
+            </div>
+            <div class="cd-item">
+              <span>0</span>
+              <p>Seconds</p>
+            </div>
+          </div>
+          <a href="{% if section.settings.countdown_button_link %}{{ section.settings.countdown_button_link }}{% else %}/collections{% endif %}" class="primary-btn">Shop now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Categories Section End -->
+
+{% schema %}
+{
+  "name": "Categories Deal",
+  "tag": "section",
+  "class": "categories-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title_line_1",
+      "label": "Title Line 1",
+      "default": "Clothings Hot"
+    },
+    {
+      "type": "text",
+      "id": "title_line_2",
+      "label": "Title Line 2 (Orange)",
+      "default": "Shoe Collection"
+    },
+    {
+      "type": "text",
+      "id": "title_line_3",
+      "label": "Title Line 3",
+      "default": "Accessories"
+    },
+    {
+      "type": "image_picker",
+      "id": "deal_image",
+      "label": "Deal Product Image"
+    },
+    {
+      "type": "text",
+      "id": "deal_label",
+      "label": "Deal Label",
+      "default": "Sale Of"
+    },
+    {
+      "type": "text",
+      "id": "deal_price",
+      "label": "Deal Price",
+      "default": "$29.99"
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Countdown Label",
+      "default": "Deal Of The Week"
+    },
+    {
+      "type": "text",
+      "id": "countdown_product_title",
+      "label": "Product Title",
+      "default": "Multi-pocket Chest Bag Black"
+    },
+    {
+      "type": "text",
+      "id": "countdown_date",
+      "label": "Countdown End Date",
+      "info": "Format: YYYY/MM/DD",
+      "default": "2025/12/31"
+    },
+    {
+      "type": "url",
+      "id": "countdown_button_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Categories Deal"
+    }
+  ]
+}
+{% endschema %}
+

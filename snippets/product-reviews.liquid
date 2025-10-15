@@ -1,0 +1,460 @@
+{% comment %}
+  Product reviews snippet - Ready for future review system integration
+{% endcomment %}
+
+<div class="product__reviews" data-product-id="{{ product.id }}">
+  <div class="reviews__summary">
+    <div class="review__stats">
+      <div class="rating__overview">
+        <span class="rating__number">{{ product.metafields.reviews.rating.value | default: 0 }}</span>
+        <div class="rating__stars">
+          {% for i in (1..5) %}
+            {% if i <= product.metafields.reviews.rating.value %}
+              <i class="fa fa-star"></i>
+            {% else %}
+              <i class="fa fa-star-o"></i>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <span class="rating__count">({{ product.metafields.reviews.rating_count.value | default: 0 }} {{ 'products.product.reviews' | t | default: 'reviews' }})</span>
+      </div>
+      
+      <div class="rating__breakdown">
+        {% for i in (5..1) %}
+          <div class="rating__bar">
+            <span class="rating__label">{{ i }} {{ 'products.product.stars' | t | default: 'stars' }}</span>
+            <div class="rating__progress">
+              <div class="rating__fill" style="width: 0%"></div>
+            </div>
+            <span class="rating__percentage">0%</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="reviews__list">
+    <div class="reviews__header">
+      <h4>{{ 'products.product.customer_reviews' | t | default: 'Customer Reviews' }}</h4>
+      <button class="write__review__btn primary-btn" data-product-id="{{ product.id }}">
+        {{ 'products.product.write_review' | t | default: 'Write a Review' }}
+      </button>
+    </div>
+    
+    <div class="reviews__content">
+      <div class="no__reviews">
+        <p>{{ 'products.product.no_reviews_yet' | t | default: 'No reviews yet. Be the first to review this product!' }}</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Review Form Modal (Hidden by default) -->
+  <div class="review__modal" id="reviewModal" style="display: none;">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3>{{ 'products.product.write_review' | t | default: 'Write a Review' }}</h3>
+        <button class="modal__close">&times;</button>
+      </div>
+      <form class="review__form" id="reviewForm">
+        <div class="form__group">
+          <label>{{ 'products.product.your_rating' | t | default: 'Your Rating' }}</label>
+          <div class="rating__input">
+            {% for i in (1..5) %}
+              <input type="radio" name="rating" value="{{ i }}" id="rating{{ i }}">
+              <label for="rating{{ i }}" class="rating__star">
+                <i class="fa fa-star-o"></i>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        
+        <div class="form__group">
+          <label for="reviewTitle">{{ 'products.product.review_title' | t | default: 'Review Title' }}</label>
+          <input type="text" id="reviewTitle" name="title" required>
+        </div>
+        
+        <div class="form__group">
+          <label for="reviewContent">{{ 'products.product.review_content' | t | default: 'Your Review' }}</label>
+          <textarea id="reviewContent" name="content" rows="5" required></textarea>
+        </div>
+        
+        <div class="form__group">
+          <label for="reviewerName">{{ 'products.product.your_name' | t | default: 'Your Name' }}</label>
+          <input type="text" id="reviewerName" name="name" required>
+        </div>
+        
+        <div class="form__group">
+          <label for="reviewerEmail">{{ 'products.product.your_email' | t | default: 'Your Email' }}</label>
+          <input type="email" id="reviewerEmail" name="email" required>
+        </div>
+        
+        <div class="form__actions">
+          <button type="button" class="cancel__btn">{{ 'products.product.cancel' | t | default: 'Cancel' }}</button>
+          <button type="submit" class="submit__btn primary-btn">{{ 'products.product.submit_review' | t | default: 'Submit Review' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.product__reviews {
+  margin-top: 30px;
+}
+
+.reviews__summary {
+  margin-bottom: 30px;
+  padding: 20px;
+  background: #f8f8f8;
+  border-radius: 5px;
+}
+
+.review__stats {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.rating__overview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.rating__number {
+  font-size: 48px;
+  font-weight: 700;
+  color: #e7ab3c;
+}
+
+.rating__stars {
+  display: flex;
+  gap: 2px;
+}
+
+.rating__stars i {
+  font-size: 20px;
+  color: #e7ab3c;
+}
+
+.rating__count {
+  color: #666666;
+  font-size: 14px;
+}
+
+.rating__breakdown {
+  flex: 1;
+}
+
+.rating__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.rating__label {
+  width: 80px;
+  font-size: 14px;
+}
+
+.rating__progress {
+  flex: 1;
+  height: 8px;
+  background: #e5e5e5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rating__fill {
+  height: 100%;
+  background: #e7ab3c;
+  transition: width 0.3s ease;
+}
+
+.rating__percentage {
+  width: 40px;
+  font-size: 12px;
+  color: #666666;
+}
+
+.reviews__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.reviews__header h4 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.write__review__btn {
+  padding: 8px 20px;
+  font-size: 14px;
+}
+
+.no__reviews {
+  text-align: center;
+  padding: 40px;
+  color: #666666;
+}
+
+.review__modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal__content {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal__header h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.modal__close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #999999;
+}
+
+.modal__close:hover {
+  color: #111111;
+}
+
+.form__group {
+  margin-bottom: 20px;
+}
+
+.form__group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.form__group input,
+.form__group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 5px;
+  font-size: 14px;
+}
+
+.form__group input:focus,
+.form__group textarea:focus {
+  outline: none;
+  border-color: #e7ab3c;
+}
+
+.rating__input {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.rating__input input[type="radio"] {
+  display: none;
+}
+
+.rating__star {
+  cursor: pointer;
+  font-size: 20px;
+  color: #e5e5e5;
+  transition: color 0.2s;
+}
+
+.rating__star:hover,
+.rating__input input[type="radio"]:checked ~ .rating__star,
+.rating__input input[type="radio"]:checked ~ .rating__star ~ .rating__star {
+  color: #e7ab3c;
+}
+
+.form__actions {
+  display: flex;
+  gap: 15px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.cancel__btn {
+  padding: 10px 20px;
+  border: 1px solid #e5e5e5;
+  background: transparent;
+  color: #111111;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cancel__btn:hover {
+  border-color: #999999;
+  background: #f8f8f8;
+}
+
+.submit__btn {
+  padding: 10px 20px;
+}
+
+@media (max-width: 768px) {
+  .review__stats {
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .reviews__header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  
+  .modal__content {
+    margin: 20px;
+    padding: 20px;
+  }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Review modal functionality
+  const writeReviewBtn = document.querySelector('.write__review__btn');
+  const reviewModal = document.getElementById('reviewModal');
+  const modalClose = document.querySelector('.modal__close');
+  const cancelBtn = document.querySelector('.cancel__btn');
+  const reviewForm = document.getElementById('reviewForm');
+  
+  function openModal() {
+    reviewModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  
+  function closeModal() {
+    reviewModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+  
+  if (writeReviewBtn) {
+    writeReviewBtn.addEventListener('click', openModal);
+  }
+  
+  if (modalClose) {
+    modalClose.addEventListener('click', closeModal);
+  }
+  
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', closeModal);
+  }
+  
+  // Close modal when clicking outside
+  if (reviewModal) {
+    reviewModal.addEventListener('click', function(e) {
+      if (e.target === reviewModal) {
+        closeModal();
+      }
+    });
+  }
+  
+  // Review form submission
+  if (reviewForm) {
+    reviewForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Here you would typically send the review data to your backend
+      // For now, we'll just show a success message
+      showNotification('{{ "products.product.review_submitted" | t | default: "Thank you for your review! It will be published after moderation." }}', 'success');
+      
+      closeModal();
+      reviewForm.reset();
+    });
+  }
+  
+  // Rating input interaction
+  const ratingInputs = document.querySelectorAll('.rating__input input[type="radio"]');
+  ratingInputs.forEach(function(input, index) {
+    input.addEventListener('change', function() {
+      // Update visual feedback
+      const stars = document.querySelectorAll('.rating__star');
+      stars.forEach(function(star, starIndex) {
+        if (starIndex <= index) {
+          star.style.color = '#e7ab3c';
+        } else {
+          star.style.color = '#e5e5e5';
+        }
+      });
+    });
+  });
+  
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification--${type}`;
+    notification.textContent = message;
+    
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 5px;
+      color: white;
+      font-weight: 500;
+      z-index: 10001;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+    `;
+    
+    if (type === 'success') {
+      notification.style.backgroundColor = '#28a745';
+    } else if (type === 'error') {
+      notification.style.backgroundColor = '#dc3545';
+    } else {
+      notification.style.backgroundColor = '#007bff';
+    }
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.style.transform = 'translateX(0)';
+    }, 10);
+    
+    setTimeout(() => {
+      notification.style.transform = 'translateX(100%)';
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+      }, 300);
+    }, 3000);
+  }
+});
+</script>
+

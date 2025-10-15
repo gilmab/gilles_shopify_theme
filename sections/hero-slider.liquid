@@ -1,0 +1,171 @@
+{% comment %}
+  Hero Slider Section
+  Identique à Male Fashion index.html
+{% endcomment %}
+
+<!-- Hero Section Begin -->
+<section class="hero">
+  <div class="hero__slider owl-carousel">
+    {% if section.blocks.size > 0 %}
+      {% for block in section.blocks %}
+        {% assign slide_image = block.settings.image | default: 'images/hero/hero-1.jpg' %}
+        <div class="hero__items set-bg" data-setbg="{% if block.settings.image %}{{ block.settings.image | img_url: 'master' }}{% else %}{{ slide_image | asset_url }}{% endif %}" style="background-image: url('{% if block.settings.image %}{{ block.settings.image | img_url: 'master' }}{% else %}{{ slide_image | asset_url }}{% endif %}');">
+          <div class="container">
+            <div class="row">
+              <div class="col-xl-5 col-lg-7 col-md-8">
+                <div class="hero__text">
+                  <h6>{{ block.settings.subtitle | default: 'Summer Collection' }}</h6>
+                  <h2>{{ block.settings.title | default: 'Fall - Winter Collections 2030' }}</h2>
+                  <p>{{ block.settings.description | default: 'A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.' }}</p>
+                  <a href="{% if block.settings.button_link %}{{ block.settings.button_link }}{% else %}{{ routes.all_products_collection_url }}{% endif %}" class="primary-btn">{{ block.settings.button_text | default: 'Shop now' }} <span class="arrow_right"></span></a>
+                  <div class="hero__social">
+                    {% if block.settings.show_social %}
+                      <a href="{{ block.settings.facebook_url }}"><i class="fa fa-facebook"></i></a>
+                      <a href="{{ block.settings.twitter_url }}"><i class="fa fa-twitter"></i></a>
+                      <a href="{{ block.settings.pinterest_url }}"><i class="fa fa-pinterest"></i></a>
+                      <a href="{{ block.settings.instagram_url }}"><i class="fa fa-instagram"></i></a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <!-- Default slides if no blocks configured -->
+      <div class="hero__items set-bg" data-setbg="{{ 'images/hero/hero-1.jpg' | asset_url }}" style="background-image: url('{{ 'images/hero/hero-1.jpg' | asset_url }}');">
+        <div class="container">
+          <div class="row">
+            <div class="col-xl-5 col-lg-7 col-md-8">
+              <div class="hero__text">
+                <h6>Summer Collection</h6>
+                <h2>Fall - Winter Collections 2030</h2>
+                <p>A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.</p>
+                <a href="{{ routes.all_products_collection_url }}" class="primary-btn">Shop now <span class="arrow_right"></span></a>
+                <div class="hero__social">
+                  <a href="#"><i class="fa fa-facebook"></i></a>
+                  <a href="#"><i class="fa fa-twitter"></i></a>
+                  <a href="#"><i class="fa fa-pinterest"></i></a>
+                  <a href="#"><i class="fa fa-instagram"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero__items set-bg" data-setbg="{{ 'images/hero/hero-2.jpg' | asset_url }}" style="background-image: url('{{ 'images/hero/hero-2.jpg' | asset_url }}');">
+        <div class="container">
+          <div class="row">
+            <div class="col-xl-5 col-lg-7 col-md-8">
+              <div class="hero__text">
+                <h6>Summer Collection</h6>
+                <h2>Fall - Winter Collections 2030</h2>
+                <p>A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality.</p>
+                <a href="{{ routes.all_products_collection_url }}" class="primary-btn">Shop now <span class="arrow_right"></span></a>
+                <div class="hero__social">
+                  <a href="#"><i class="fa fa-facebook"></i></a>
+                  <a href="#"><i class="fa fa-twitter"></i></a>
+                  <a href="#"><i class="fa fa-pinterest"></i></a>
+                  <a href="#"><i class="fa fa-instagram"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+<!-- Hero Section End -->
+
+{% schema %}
+{
+  "name": "Hero Slider",
+  "tag": "section",
+  "class": "hero-section",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background Image"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Summer Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Fall - Winter Collections 2030"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "A specialist label creating luxury essentials. Ethically crafted with an unwavering commitment to exceptional quality."
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "Shop now"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "label": "Show Social Icons",
+          "default": true
+        },
+        {
+          "type": "url",
+          "id": "facebook_url",
+          "label": "Facebook URL"
+        },
+        {
+          "type": "url",
+          "id": "twitter_url",
+          "label": "Twitter URL"
+        },
+        {
+          "type": "url",
+          "id": "pinterest_url",
+          "label": "Pinterest URL"
+        },
+        {
+          "type": "url",
+          "id": "instagram_url",
+          "label": "Instagram URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Slider",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

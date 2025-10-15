@@ -1,0 +1,238 @@
+{% comment %}
+  Search Template
+  Style Male Fashion - Identique à product__filter
+{% endcomment %}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-option">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="breadcrumb__text">
+          <h4>Search Results</h4>
+          <div class="breadcrumb__links">
+            <a href="/">Home</a>
+            <span>Search</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Breadcrumb Section End -->
+
+<!-- Search Section Begin -->
+<section class="shop spad">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <!-- Search Form -->
+        <div class="shop__product__option">
+          <div class="row">
+            <div class="col-lg-12">
+              <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+                <div class="shop__sidebar__search">
+                  <input type="search" 
+                         name="q" 
+                         value="{{ search.terms | escape }}" 
+                         placeholder="Search products..."
+                         autocomplete="off">
+                  <button type="submit"><i class="fa fa-search"></i></button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        {% if search.performed %}
+          <!-- Results Count -->
+          <div class="shop__product__option" style="margin-top: 30px;">
+            <div class="row">
+              <div class="col-lg-12">
+                <div class="shop__product__option__left">
+                  {% if search.results_count > 0 %}
+                    <p>Showing {{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for "{{ search.terms }}"</p>
+                  {% else %}
+                    <p>No results found for "{{ search.terms }}"</p>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% paginate search.results by 12 %}
+          <!-- Products Grid -->
+          <div class="row product__filter">
+            {% for item in search.results %}
+              {% if item.object_type == 'product' %}
+                {% assign product = item %}
+                {% assign first_variant = product.selected_or_first_available_variant %}
+                
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                  <div class="product__item {% if product.compare_at_price > product.price %}sale{% endif %}">
+                    <a href="{{ product.url }}" style="display: block; text-decoration: none; color: inherit;">
+                      <div class="product__item__pic set-bg" 
+                           data-setbg="{{ product.featured_image | img_url: '500x500' }}" 
+                           style="background-image: url('{{ product.featured_image | img_url: '500x500' }}'); cursor: pointer;">
+                        {% if product.tags contains 'new' or product.tags contains 'New' %}
+                          <span class="label">New</span>
+                        {% elsif product.compare_at_price > product.price %}
+                          <span class="label">Sale</span>
+                        {% endif %}
+                      </div>
+                    </a>
+                    <div class="product__item__text">
+                      <h6><a href="{{ product.url }}">{{ product.title }}</a></h6>
+                      <h5 style="margin-top: 10px;">
+                        {% if product.compare_at_price > product.price %}
+                          <span class="price-sale">{{ product.price | money }}</span>
+                          <span class="price-original">{{ product.compare_at_price | money }}</span>
+                        {% else %}
+                          {{ product.price | money }}
+                        {% endif %}
+                      </h5>
+                    </div>
+                  </div>
+                </div>
+
+              {% elsif item.object_type == 'article' %}
+                {% assign article = item %}
+                
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                  <div class="product__item">
+                    <a href="{{ article.url }}" style="display: block; text-decoration: none; color: inherit;">
+                      <div class="product__item__pic set-bg" 
+                           data-setbg="{% if article.image %}{{ article.image | img_url: '500x500' }}{% else %}{{ 'images/blog/blog-1.jpg' | asset_url }}{% endif %}" 
+                           style="background-image: url('{% if article.image %}{{ article.image | img_url: '500x500' }}{% else %}{{ 'images/blog/blog-1.jpg' | asset_url }}{% endif %}'); cursor: pointer;">
+                        <span class="label">Article</span>
+                      </div>
+                    </a>
+                    <div class="product__item__text">
+                      <h6><a href="{{ article.url }}">{{ article.title }}</a></h6>
+                      <h5 style="margin-top: 10px; font-size: 13px; color: #666;">
+                        {{ article.published_at | date: '%B %d, %Y' }}
+                      </h5>
+                    </div>
+                  </div>
+                </div>
+
+              {% elsif item.object_type == 'page' %}
+                {% assign page = item %}
+                
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                  <div class="product__item">
+                    <a href="{{ page.url }}" style="display: block; text-decoration: none; color: inherit;">
+                      <div class="product__item__pic set-bg" 
+                           data-setbg="{{ 'images/product/product-1.jpg' | asset_url }}" 
+                           style="background-image: url('{{ 'images/product/product-1.jpg' | asset_url }}'); cursor: pointer;">
+                        <span class="label">Page</span>
+                      </div>
+                    </a>
+                    <div class="product__item__text">
+                      <h6><a href="{{ page.url }}">{{ page.title }}</a></h6>
+                      <h5 style="margin-top: 10px; font-size: 13px; color: #666;">
+                        {{ page.content | strip_html | truncatewords: 10 }}
+                      </h5>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <!-- Pagination -->
+          {% if paginate.pages > 1 %}
+          <div class="row">
+            <div class="col-lg-12">
+              <div class="product__pagination">
+                {% if paginate.previous %}
+                  <a href="{{ paginate.previous.url }}"><i class="fa fa-angle-left"></i></a>
+                {% endif %}
+                
+                {% for part in paginate.parts %}
+                  {% if part.is_link %}
+                    <a href="{{ part.url }}">{{ part.title }}</a>
+                  {% else %}
+                    {% if part.title == paginate.current_page %}
+                      <a class="active" href="{{ part.url }}">{{ part.title }}</a>
+                    {% else %}
+                      <span>{{ part.title }}</span>
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+                
+                {% if paginate.next %}
+                  <a href="{{ paginate.next.url }}"><i class="fa fa-angle-right"></i></a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+          {% endpaginate %}
+
+        {% else %}
+          <!-- No search performed yet -->
+          <div class="row">
+            <div class="col-lg-12">
+              <div style="text-align: center; padding: 60px 20px;">
+                <h4 style="margin-bottom: 20px;">Start your search</h4>
+                <p style="color: #666; margin-bottom: 30px;">Enter a keyword in the search box above to find products, articles, and pages.</p>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Search Section End -->
+
+<style>
+.search-form {
+  margin-bottom: 30px;
+}
+
+.shop__sidebar__search {
+  position: relative;
+  margin-bottom: 0;
+}
+
+.shop__sidebar__search input {
+  width: 100%;
+  font-size: 15px;
+  color: #111111;
+  padding: 15px 60px 15px 20px;
+  border: 1px solid #e5e5e5;
+  height: 50px;
+  border-radius: 5px;
+}
+
+.shop__sidebar__search input:focus {
+  outline: none;
+  border-color: #e7ab3c;
+}
+
+.shop__sidebar__search button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 50px;
+  width: 50px;
+  border: none;
+  background: #e7ab3c;
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 0 5px 5px 0;
+  transition: all 0.3s;
+}
+
+.shop__sidebar__search button:hover {
+  background: #111111;
+}
+
+.product__item .label {
+  text-transform: uppercase;
+}
+</style>
